@@ -1,0 +1,257 @@
+{
+  "project_info": {
+    "project_number": "860990849692",
+    "project_id": "faith-connect-82bdd",
+    "storage_bucket": "faith-connect-82bdd.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:860990849692:android:242e52b6d112019a1aa359",
+        "android_client_info": {
+          "package_name": "com.churchplus.app.tcc"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA4IDCzd0RNXvZTiACTGbDV1LkVpyxFwNM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:860990849692:android:cf573fe140837acc1aa359",
+        "android_client_info": {
+          "package_name": "com.churchplus.checkinapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA4IDCzd0RNXvZTiACTGbDV1LkVpyxFwNM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:860990849692:android:9945dbdcbd2c1ab51aa359",
+        "android_client_info": {
+          "package_name": "com.churchplus.ciwaapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA4IDCzd0RNXvZTiACTGbDV1LkVpyxFwNM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:860990849692:android:34022c3fe73a60941aa359",
+        "android_client_info": {
+          "package_name": "com.churchplus.hcc"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA4IDCzd0RNXvZTiACTGbDV1LkVpyxFwNM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:860990849692:android:fd6c269f34592e121aa359",
+        "android_client_info": {
+          "package_name": "com.churchplus.lightcalls"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA4IDCzd0RNXvZTiACTGbDV1LkVpyxFwNM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:860990849692:android:5d78e57d139c9af81aa359",
+        "android_client_info": {
+          "package_name": "com.churchplus.myGKBJ"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA4IDCzd0RNXvZTiACTGbDV1LkVpyxFwNM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:860990849692:android:f740e6d662844a971aa359",
+        "android_client_info": {
+          "package_name": "com.churchplus.parishconnect"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA4IDCzd0RNXvZTiACTGbDV1LkVpyxFwNM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:860990849692:android:c04cd7b66c4a93bf1aa359",
+        "android_client_info": {
+          "package_name": "com.churchplus.transfigurationvgc"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA4IDCzd0RNXvZTiACTGbDV1LkVpyxFwNM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:860990849692:android:1699feb2699254751aa359",
+        "android_client_info": {
+          "package_name": "com.exciteplatform.catholicApp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA4IDCzd0RNXvZTiACTGbDV1LkVpyxFwNM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:860990849692:android:fbfa0229f450b15d1aa359",
+        "android_client_info": {
+          "package_name": "com.faithconnect"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA4IDCzd0RNXvZTiACTGbDV1LkVpyxFwNM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:860990849692:android:e0c758d62c9d77af1aa359",
+        "android_client_info": {
+          "package_name": "com.guestconnect"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA4IDCzd0RNXvZTiACTGbDV1LkVpyxFwNM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:860990849692:android:e3af30140e78b1141aa359",
+        "android_client_info": {
+          "package_name": "com.trinityhouse"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA4IDCzd0RNXvZTiACTGbDV1LkVpyxFwNM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:860990849692:android:ecf69ee4954536501aa359",
+        "android_client_info": {
+          "package_name": "com.triunecenter"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA4IDCzd0RNXvZTiACTGbDV1LkVpyxFwNM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
