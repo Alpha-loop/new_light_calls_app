@@ -9,3 +9,4 @@ web-build/
 *.mobileprovision
 .DS_Store
 npm-debug.*
+*.json
