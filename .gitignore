@@ -10,3 +10,5 @@ web-build/
 .DS_Store
 npm-debug.*
 *.json
+# Firebase Admin SDK credentials
+faith-connect-82bdd-firebase-adminsdk-k7w67-dfbcf8b5c9.json
