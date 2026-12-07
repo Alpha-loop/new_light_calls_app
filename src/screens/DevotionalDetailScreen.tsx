@@ -20,7 +20,6 @@ import {
   Bookmark,
   Share2,
   NotebookPen,
-  Gift,
 } from "lucide-react-native";
 
 import useSavedDevotionals from "@/modules/devotional/hooks/useSavedDevotionals";
@@ -29,9 +28,7 @@ import { getDevotionalId } from "@/modules/devotional/utils/devotionalId";
 
 import useNotes from "@/modules/notes/hooks/useNotes";
 
-import useGiveAction from "@/modules/giving/hooks/useGiveAction";
 
-import GiveFundSheet from "../components/giving/GiveFundSheet";
 
 import useRequireAuth from "@/modules/auth/hooks/useRequireAuth";
 
@@ -76,14 +73,6 @@ export default function ModernDevotionalDetailScreen({
   );
 
   const { addNote } = useNotes();
-
-  const {
-    give,
-    loading: giveLoading,
-    funds: giveFunds,
-    sheetRef: giveSheetRef,
-    openFund: openGiveFund,
-  } = useGiveAction();
 
   const { requireAuth } =
     useRequireAuth();
@@ -342,41 +331,6 @@ export default function ModernDevotionalDetailScreen({
 
           <TouchableOpacity
             activeOpacity={0.85}
-            onPress={give}
-            disabled={giveLoading}
-            accessibilityRole="button"
-            accessibilityLabel="Give"
-            style={[
-              styles.giveButton,
-              { backgroundColor: colors.primaryMuted },
-            ]}
-          >
-            {giveLoading ? (
-              <ActivityIndicator
-                size="small"
-                color={colors.primary}
-              />
-            ) : (
-              <Gift
-                size={16}
-                color={colors.primary}
-              />
-            )}
-
-            <Text
-              style={[
-                styles.shareButtonText,
-                { color: colors.primary },
-              ]}
-            >
-              {giveLoading
-                ? "Loading..."
-                : "Give"}
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            activeOpacity={0.85}
             onPress={onShare}
             style={[
               styles.shareButton,
@@ -438,11 +392,6 @@ export default function ModernDevotionalDetailScreen({
         ref={noteEditorRef}
       />
 
-      <GiveFundSheet
-        ref={giveSheetRef}
-        funds={giveFunds}
-        onSelect={openGiveFund}
-      />
     </View>
   );
 }

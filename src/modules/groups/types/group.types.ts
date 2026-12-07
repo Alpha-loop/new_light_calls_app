@@ -27,6 +27,13 @@ export interface GroupManager {
   person: GroupPerson;
 }
 
+export interface GroupMember {
+  id: string;
+  position?: string | null;
+  isGroupLeader?: boolean;
+  person?: any;
+}
+
 export interface GroupEvent {
   id: string;
   eventName: string;
@@ -41,5 +48,6 @@ export interface GroupDetail extends Group {
     averageAttendance?: number;
   } | null;
   groupManagers?: GroupManager[] | null;
+  peopleInGroups?: GroupMember[] | null;
   groupEvents?: GroupEvent[] | null;
 }

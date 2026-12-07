@@ -13,10 +13,13 @@ export const JOIN_GROUP_ENDPOINT: string | null = null;
 export const getAllGroups = async (
   tenantId: string,
   page = 1,
-  pageSize = 50
+  pageSize = 50,
+  personId?: string
 ): Promise<Group[]> => {
   const res = await api.get("/portal/PortalEvents/AllGroups", {
-    params: { tenantId, page, pageSize },
+    params: personId
+      ? { tenantId, page, pageSize, personId }
+      : { tenantId, page, pageSize },
   });
 
   if (res.data?.status === false) {

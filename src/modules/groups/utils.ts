@@ -15,8 +15,29 @@ export const scheduleText = (g: {
 
 const EMPTY_GUID = "00000000-0000-0000-0000-000000000000";
 
-/** UNVERIFIED: assumes personInGroupID is set only for the user's own groups. */
-export const isMyGroup = (g: { personInGroupID?: string | null }) => {
+const norm = (v?: string | null) =>
+  clean(v).toLowerCase().replace(/\s+/g, " ");
+
+/** Splits the profile's "Church Group" text into individual unit names. */
+export const parseMyGroupNames = (churchGroup?: string | null): string[] =>
+  clean(churchGroup)
+    .split(/[,;\n|/]+/)
+    .map(norm)
+    .filter(Boolean);
+
+/**
+ * A member's units. Two signals, because neither is guaranteed:
+ *  - personInGroupID on the group (set when the backend knows who is asking)
+ *  - the group's name appearing in the member's profile "Church Group"
+ *    (how the web app records the unit they have been mapped to)
+ */
+export const isMyGroup = (
+  g: { name?: string | null; personInGroupID?: string | null },
+  myNames: string[] = []
+) => {
   const id = clean(g.personInGroupID);
-  return !!id && id !== EMPTY_GUID;
+  if (id && id !== EMPTY_GUID) return true;
+
+  const n = norm(g.name);
+  return !!n && myNames.some(m => m === n || m.includes(n) || n.includes(m));
 };

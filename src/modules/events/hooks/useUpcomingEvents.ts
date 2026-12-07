@@ -52,10 +52,6 @@ export default function useEvents() {
 
   // const tenantId = "c6eea581-ba26-4917-bff2-24e37a66a768"
 
-  useEffect(() => {
-    console.log("LOAD EVENTS FIRED");
-    loadEvents();
-  }, [tenantId]);
 
   
 
@@ -74,10 +70,21 @@ export default function useEvents() {
             tenantId
           );
 
-        console.log(
-          "EVENTS RESPONSE:",
-          response
-        );
+        if (
+          __DEV__ &&
+          response?.object?.[0]
+        ) {
+          // Which fields does an event actually carry? If the
+          // flier still doesn't show, this tells us its name.
+          console.log(
+            "EVENT FIELDS:",
+            JSON.stringify(
+              response.object[0],
+              null,
+              2
+            )
+          );
+        }
 
         setEvents(
           response?.object ??

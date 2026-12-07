@@ -29,6 +29,14 @@ import {
   getBrandingConfiguration,
 } from "@/modules/onboarding/services/onboarding.service";
 
+// Text scaled with each device's system font-size setting, so the same
+// screen looked different on a tablet than on a phone. Cap the scaling
+// so type stays consistent across devices.
+(Text as any).defaultProps = {
+  ...((Text as any).defaultProps || {}),
+  maxFontSizeMultiplier: 1.15,
+};
+
 const TENANT_ID =
   process.env
     .EXPO_PUBLIC_TENANT_ID;

@@ -1,3 +1,4 @@
+import { PRIVACY_URL, TERMS_URL } from "@/config/legal";
 import { HEADER_TOP_PADDING } from "@/theme/layout";
 
 import { useEffect, useState } from "react";
@@ -35,8 +36,6 @@ import {
   isBiometricEnabled,
 } from "@/utils/biometric";
 
-const PRIVACY_URL = "https://foursquarevgc.org/privacy";
-const TERMS_URL = "https://foursquarevgc.org/terms";
 
 // Logout lives directly in the side drawer (ModernMenuDrawer/
 // ModernHeader) instead of here. Dark mode preference is the

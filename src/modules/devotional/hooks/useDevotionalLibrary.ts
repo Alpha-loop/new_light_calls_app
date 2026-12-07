@@ -1,3 +1,4 @@
+import { useGlobalRefresh } from "@/store/refreshStore";
 import {
   useEffect,
   useState,
@@ -69,6 +70,10 @@ export default function useDevotionalLibrary() {
 
     loadDevotionals();
   }, [tenantId]);
+
+  useGlobalRefresh(() => {
+    loadDevotionals();
+  });
 
   return {
     devotionals,

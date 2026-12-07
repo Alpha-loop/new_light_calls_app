@@ -1,3 +1,4 @@
+import { useGlobalRefresh } from "@/store/refreshStore";
 import {
   useEffect,
   useMemo,
@@ -79,8 +80,14 @@ export default function useSocialFeeds() {
     }
   }, []);
 
+  const bumpGlobalRefresh = useGlobalRefresh(() => {
+    loadFeeds();
+  });
+
   const onRefresh =
     async () => {
+      bumpGlobalRefresh();
+
       setRefreshing(true);
 
       await loadFeeds();

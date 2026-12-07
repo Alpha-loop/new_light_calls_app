@@ -1,28 +1,24 @@
 import {
   forwardRef,
-  useCallback,
-  useEffect,
   useImperativeHandle,
-  useMemo,
   useRef,
   useState,
 } from "react";
 
 import {
+  Keyboard,
   KeyboardAvoidingView,
+  Modal,
   Platform,
+  Pressable,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
 
-import {
-  BottomSheetBackdrop,
-  BottomSheetModal,
-  BottomSheetTextInput,
-  BottomSheetView,
-} from "@gorhom/bottom-sheet";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useTheme } from "@/theme/ThemeContext";
 
@@ -42,32 +38,22 @@ export interface NoteEditorHandle {
   }) => void;
 }
 
+// Was a @gorhom/bottom-sheet modal. With Android edge-to-edge
+// (enabled in app.config.js) the window no longer resizes for the
+// keyboard, so the sheet's own keyboard handling left the text box
+// hidden behind the keyboard. A plain Modal with a
+// KeyboardAvoidingView lifts the editor above the keyboard on both
+// platforms.
 const NoteEditorSheet = forwardRef<
   NoteEditorHandle,
   {}
 >((_props, ref) => {
   const { colors } = useTheme();
 
-  const sheetRef =
-    useRef<BottomSheetModal>(
-      null
-    );
+  const insets = useSafeAreaInsets();
 
-  const snapPoints = useMemo(
-    () => ["70%"],
-    []
-  );
-
-  const renderBackdrop = useCallback(
-    (props: any) => (
-      <BottomSheetBackdrop
-        {...props}
-        appearsOnIndex={0}
-        disappearsOnIndex={-1}
-      />
-    ),
-    []
-  );
+  const [visible, setVisible] =
+    useState(false);
 
   const [
     contextLabel,
@@ -103,11 +89,17 @@ const NoteEditorSheet = forwardRef<
         saveHandlerRef.current =
           onSave;
 
-        sheetRef.current?.present();
+        setVisible(true);
       },
     }),
     []
   );
+
+  const close = () => {
+    Keyboard.dismiss();
+
+    setVisible(false);
+  };
 
   const handleSave = () => {
     if (!content.trim()) {
@@ -118,98 +110,150 @@ const NoteEditorSheet = forwardRef<
       content.trim()
     );
 
-    sheetRef.current?.dismiss();
+    close();
   };
 
   return (
-    <BottomSheetModal
-      ref={sheetRef}
-      snapPoints={snapPoints}
-      backdropComponent={
-        renderBackdrop
-      }
-      enablePanDownToClose
-      keyboardBehavior="interactive"
-      keyboardBlurBehavior="restore"
-      android_keyboardInputMode="adjustResize"
-      backgroundStyle={{
-        backgroundColor: colors.surface,
-      }}
-      handleIndicatorStyle={{
-        backgroundColor: colors.border,
-      }}
+    <Modal
+      visible={visible}
+      transparent
+      animationType="slide"
+      statusBarTranslucent
+      onRequestClose={close}
     >
-      <BottomSheetView
-        style={styles.container}
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior="padding"
       >
+        <Pressable
+          style={styles.backdrop}
+          onPress={close}
+        />
+
         <View
-          style={
-            styles.headerRow
-          }
-        >
-          <Text
-            numberOfLines={1}
-            style={[
-              styles.title,
-              { color: colors.textPrimary },
-            ]}
-          >
-            {contextLabel
-              ? `Note — ${contextLabel}`
-              : "New Note"}
-          </Text>
-
-          <TouchableOpacity
-            onPress={
-              handleSave
-            }
-            disabled={
-              !content.trim()
-            }
-          >
-            <Text
-              style={[
-                styles.saveText,
-                {
-                  color: content.trim()
-                    ? colors.primary
-                    : colors.textMuted,
-                },
-              ]}
-            >
-              Save
-            </Text>
-          </TouchableOpacity>
-        </View>
-
-        <BottomSheetTextInput
-          value={content}
-          onChangeText={
-            setContent
-          }
-          placeholder="Write your thoughts, prayers or reflections…"
-          placeholderTextColor={colors.textMuted}
-          multiline
           style={[
-            styles.input,
+            styles.sheet,
             {
-              backgroundColor: colors.background,
-              color: colors.textPrimary,
+              backgroundColor: colors.surface,
+              paddingBottom:
+                Platform.OS === "ios"
+                  ? 16
+                  : 16 + insets.bottom,
             },
           ]}
-        />
-      </BottomSheetView>
-    </BottomSheetModal>
+        >
+          <View
+            style={[
+              styles.handle,
+              { backgroundColor: colors.border },
+            ]}
+          />
+
+          <View
+            style={styles.headerRow}
+          >
+            <TouchableOpacity
+              onPress={close}
+              hitSlop={10}
+            >
+              <Text
+                style={[
+                  styles.cancelText,
+                  { color: colors.textMuted },
+                ]}
+              >
+                Cancel
+              </Text>
+            </TouchableOpacity>
+
+            <Text
+              numberOfLines={1}
+              style={[
+                styles.title,
+                { color: colors.textPrimary },
+              ]}
+            >
+              {contextLabel
+                ? `Note — ${contextLabel}`
+                : "New Note"}
+            </Text>
+
+            <TouchableOpacity
+              onPress={handleSave}
+              disabled={!content.trim()}
+              hitSlop={10}
+            >
+              <Text
+                style={[
+                  styles.saveText,
+                  {
+                    color: content.trim()
+                      ? colors.primary
+                      : colors.textMuted,
+                  },
+                ]}
+              >
+                Save
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          <TextInput
+            value={content}
+            onChangeText={setContent}
+            placeholder="Write your thoughts, prayers or reflections…"
+            placeholderTextColor={colors.textMuted}
+            multiline
+            autoFocus
+            style={[
+              styles.input,
+              {
+                backgroundColor: colors.background,
+                color: colors.textPrimary,
+              },
+            ]}
+          />
+        </View>
+      </KeyboardAvoidingView>
+    </Modal>
   );
 });
 
 export default NoteEditorSheet;
 
 const styles = StyleSheet.create({
-  container: {
+  flex: {
     flex: 1,
 
-    padding: 20,
+    justifyContent: "flex-end",
+  },
+
+  backdrop: {
+    ...StyleSheet.absoluteFillObject,
+
+    backgroundColor: "rgba(0,0,0,0.45)",
+  },
+
+  sheet: {
+    borderTopLeftRadius: 20,
+
+    borderTopRightRadius: 20,
+
+    paddingHorizontal: 20,
+
+    paddingTop: 10,
+  },
+
+  handle: {
+    alignSelf: "center",
+
+    width: 40,
+
+    height: 4,
+
+    borderRadius: 2,
+
+    marginBottom: 12,
   },
 
   headerRow: {
@@ -220,7 +264,7 @@ const styles = StyleSheet.create({
 
     alignItems: "center",
 
-    marginBottom: 16,
+    marginBottom: 14,
   },
 
   title: {
@@ -230,7 +274,15 @@ const styles = StyleSheet.create({
 
     flex: 1,
 
-    marginRight: 12,
+    marginHorizontal: 12,
+
+    textAlign: "center",
+  },
+
+  cancelText: {
+    fontSize: 14,
+
+    fontWeight: "600",
   },
 
   saveText: {
@@ -240,9 +292,7 @@ const styles = StyleSheet.create({
   },
 
   input: {
-    flex: 1,
-
-    minHeight: 180,
+    height: 180,
 
     borderRadius: 14,
 

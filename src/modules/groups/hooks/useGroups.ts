@@ -3,12 +3,21 @@ import { useCallback, useEffect, useState } from "react";
 
 import { useChurchStore } from "@/store/churchStore";
 
+import { useAuthStore } from "@/store/authStore";
+
+import useProfile from "@/modules/profile/hooks/useProfile";
+
+import { parseMyGroupNames } from "../utils";
+
 import { getAllGroups } from "../services/group.service";
 
 import { Group } from "../types/group.types";
 
 export default function useGroups() {
   const tenantId = useChurchStore(s => s.tenantId);
+  const personId = useAuthStore(s => s.user?.personId);
+  const { profile } = useProfile();
+  const myNames = parseMyGroupNames(profile?.churchGroup);
 
   const [groups, setGroups] = useState<Group[]>([]);
   const [loading, setLoading] = useState(true);
@@ -21,7 +30,7 @@ export default function useGroups() {
       try {
         isRefresh ? setRefreshing(true) : setLoading(true);
         setError("");
-        setGroups(await getAllGroups(tenantId));
+        setGroups(await getAllGroups(tenantId, 1, 100, personId));
       } catch (e: any) {
         setError(
           e?.response?.data?.message ||
@@ -33,7 +42,7 @@ export default function useGroups() {
         setRefreshing(false);
       }
     },
-    [tenantId]
+    [tenantId, personId]
   );
 
   useEffect(() => {
@@ -45,6 +54,7 @@ export default function useGroups() {
   });
 
   return {
+    myNames,
     groups,
     loading,
     refreshing,

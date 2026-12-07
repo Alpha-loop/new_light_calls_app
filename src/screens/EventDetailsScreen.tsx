@@ -192,7 +192,7 @@ export default function ModernEventDetailsScreen({
             />
           ) : (
             <EventImagePlaceholder
-              height={120}
+              height={170}
             />
           )}
 

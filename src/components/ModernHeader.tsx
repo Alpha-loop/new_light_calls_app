@@ -1,3 +1,4 @@
+import useAnnouncements from "@/modules/social/hooks/useAnnouncements";
 import {
   useState,
 } from "react";
@@ -77,7 +78,11 @@ export default function ModernHeader({
 
   const { requests } = useNotifications();
 
-  const unread = Array.isArray(requests) ? requests.length : 0;
+  const { unreadCount: unreadAnnouncements } = useAnnouncements();
+
+  const unread =
+    (Array.isArray(requests) ? requests.length : 0) +
+    (isGuest ? 0 : unreadAnnouncements);
 
   const [
     menuVisible,
@@ -130,6 +135,7 @@ export default function ModernHeader({
       case "Profile":
       case "Settings":
       case "Messages":
+      case "Friends":
       case "Notifications":
       case "MyNotes":
         // Account-specific — a guest has no real profile,

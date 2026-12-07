@@ -196,7 +196,13 @@ export default function ModernEditProfileScreen({
         >
           {imageUri ? (
             <Image
-              cachePolicy="memory-disk"
+              key={imageUri}
+              // A just-picked photo is a local file: never cache it.
+              cachePolicy={
+                imageUri.startsWith("http")
+                  ? "memory-disk"
+                  : "none"
+              }
               source={{
                 uri: imageUri,
               }}

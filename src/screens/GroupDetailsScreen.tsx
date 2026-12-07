@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import {
   ActivityIndicator,
   Linking,
@@ -27,6 +29,122 @@ import { clean, isMyGroup, scheduleText } from "@/modules/groups/utils";
 import { stripHtml } from "@/utils/stripHtml";
 
 import { useTheme } from "@/theme/ThemeContext";
+
+// The group endpoint names people a few different ways depending on
+// which list they come from, so read whichever is there.
+const personName = (person: any): string => {
+  const joined = [person?.firstName, person?.lastName]
+    .map(clean)
+    .filter(Boolean)
+    .join(" ");
+
+  return (
+    joined ||
+    clean(person?.fullName) ||
+    clean(person?.name) ||
+    clean(person?.displayName) ||
+    ""
+  );
+};
+
+const PersonRow = ({
+  person,
+  subtitle,
+  colors,
+}: {
+  person: any;
+  subtitle?: string;
+  colors: any;
+}) => {
+  const name = personName(person) || "Member";
+
+  const photo = clean(person?.photo);
+
+  return (
+    <View style={styles.person}>
+      {photo && !/default-avatar/i.test(photo) ? (
+        <Image source={{ uri: photo }} style={styles.avatar} />
+      ) : (
+        <View
+          style={[
+            styles.avatar,
+            styles.avatarFallback,
+            { backgroundColor: colors.primaryMuted },
+          ]}
+        >
+          <Text style={{ color: colors.primary, fontWeight: "800" }}>
+            {name[0].toUpperCase()}
+          </Text>
+        </View>
+      )}
+
+      <View style={{ flex: 1 }}>
+        <Text
+          style={{
+            color: colors.textPrimary,
+            fontWeight: "700",
+            fontSize: 14,
+          }}
+        >
+          {name}
+        </Text>
+
+        {subtitle ? (
+          <Text style={{ color: colors.textMuted, fontSize: 12, marginTop: 1 }}>
+            {subtitle}
+          </Text>
+        ) : null}
+      </View>
+    </View>
+  );
+};
+
+// Everyone in the group, with their role. Long groups show the first
+// few and expand on request, so the screen doesn't become a wall of rows.
+const MEMBER_PREVIEW = 8;
+
+const MembersSection = ({
+  members,
+  colors,
+}: {
+  members: any[];
+  colors: any;
+}) => {
+  const [showAll, setShowAll] = useState(false);
+
+  const shown = showAll ? members : members.slice(0, MEMBER_PREVIEW);
+
+  return (
+    <View>
+      <SectionHeading title={`Members (${members.length})`} />
+
+      <View style={{ gap: 12 }}>
+        {shown.map((m, index) => (
+          <PersonRow
+            key={m.id ?? index}
+            person={m.person}
+            subtitle={
+              clean(m.position) ||
+              (m.isGroupLeader ? "Leader" : "")
+            }
+            colors={colors}
+          />
+        ))}
+      </View>
+
+      {members.length > MEMBER_PREVIEW ? (
+        <TouchableOpacity
+          onPress={() => setShowAll(v => !v)}
+          style={{ paddingVertical: 12 }}
+        >
+          <Text style={{ color: colors.primary, fontWeight: "700" }}>
+            {showAll ? "Show fewer" : `Show all ${members.length}`}
+          </Text>
+        </TouchableOpacity>
+      ) : null}
+    </View>
+  );
+};
 
 export default function GroupDetailsScreen({ route }: any) {
   const { colors } = useTheme();
@@ -68,6 +186,8 @@ export default function GroupDetailsScreen({ route }: any) {
   const members =
     group.overview?.totalMembers ?? group.peopleInGroupsCount ?? 0;
   const description = stripHtml(group.description);
+
+  const people = group.peopleInGroups ?? [];
   const managers = group.groupManagers ?? [];
   const events = group.groupEvents ?? [];
   const mine = isMyGroup(group);
@@ -160,45 +280,15 @@ export default function GroupDetailsScreen({ route }: any) {
           <View>
             <SectionHeading title="Leaders" />
             <View style={{ gap: 10 }}>
-              {managers.map(m => {
-                const name = [m.person?.firstName, m.person?.lastName]
-                  .map(clean)
-                  .filter(Boolean)
-                  .join(" ");
-                const photo = clean(m.person?.photo);
-                return (
-                  <View key={m.id} style={styles.person}>
-                    {photo ? (
-                      <Image source={{ uri: photo }} style={styles.avatar} />
-                    ) : (
-                      <View
-                        style={[
-                          styles.avatar,
-                          styles.avatarFallback,
-                          { backgroundColor: colors.primaryMuted },
-                        ]}
-                      >
-                        <Text
-                          style={{ color: colors.primary, fontWeight: "800" }}
-                        >
-                          {(name[0] || "?").toUpperCase()}
-                        </Text>
-                      </View>
-                    )}
-                    <Text
-                      style={{
-                        color: colors.textPrimary,
-                        fontWeight: "700",
-                        fontSize: 14,
-                      }}
-                    >
-                      {name}
-                    </Text>
-                  </View>
-                );
-              })}
+              {managers.map(m => (
+                <PersonRow key={m.id} person={m.person} colors={colors} />
+              ))}
             </View>
           </View>
+        ) : null}
+
+        {people.length ? (
+          <MembersSection members={people} colors={colors} />
         ) : null}
 
         {events.length ? (

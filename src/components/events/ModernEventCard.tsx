@@ -81,7 +81,7 @@ export default function ModernEventCard({
         />
       ) : (
         <EventImagePlaceholder
-          height={56}
+          height={130}
           style={{ width: "100%" }}
         />
       )}

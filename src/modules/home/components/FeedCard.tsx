@@ -1,3 +1,4 @@
+import { useCommentCount } from "@/store/postCommentsStore";
 import { stripHtml } from "@/utils/stripHtml";
 import {
   StyleSheet,
@@ -34,6 +35,8 @@ export default function FeedCard({
   onPress,
   onLikePress,
 }: FeedCardProps) {
+  const commentCount = useCommentCount(feed);
+
   return (
     <View style={styles.card}>
       <View
@@ -139,8 +142,7 @@ export default function FeedCard({
 
           <Text>
             {
-              feed.comments
-                ?.length
+              commentCount
             }
           </Text>
         </View>

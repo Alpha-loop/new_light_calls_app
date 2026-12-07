@@ -1,4 +1,10 @@
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 
 import {
   HeartHandshake,
@@ -12,6 +18,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import HubRow from "@/components/HubRow";
 
+import useAppRefresh from "@/hooks/useAppRefresh";
+
 import useRequireAuth from "@/modules/auth/hooks/useRequireAuth";
 
 import { useTheme } from "@/theme/ThemeContext";
@@ -20,6 +28,7 @@ export default function ConnectScreen({ navigation }: any) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const { requireAuth } = useRequireAuth();
+  const { refreshing, onRefresh } = useAppRefresh();
 
   const gated = (route: string, what: string) => () =>
     requireAuth(() => navigation.navigate(route), {
@@ -35,6 +44,14 @@ export default function ConnectScreen({ navigation }: any) {
         paddingBottom: insets.bottom + 24,
       }}
       showsVerticalScrollIndicator={false}
+      refreshControl={
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={onRefresh}
+          tintColor={colors.primary}
+          colors={[colors.primary]}
+        />
+      }
     >
       <View style={{ marginBottom: 6 }}>
         <Text style={[styles.title, { color: colors.textPrimary }]}>

@@ -272,17 +272,18 @@ export default function BibleReaderScreen({
           </Text>
         </TouchableOpacity>
 
-        <TouchableOpacity
-          onPress={
-            handleAddNote
-          }
-          hitSlop={14}
-        >
-          <NotebookPen
-            size={20}
-            color={colors.textPrimary}
-          />
-        </TouchableOpacity>
+          <TouchableOpacity
+            onPress={
+              handleAddNote
+            }
+            hitSlop={14}
+            accessibilityLabel="Add note"
+          >
+            <NotebookPen
+              size={20}
+              color={colors.textPrimary}
+            />
+          </TouchableOpacity>
       </View>
 
       {loading ? (

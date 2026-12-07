@@ -1,3 +1,4 @@
+import { useGlobalRefresh } from "@/store/refreshStore";
 import { useEffect, useState } from "react";
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -39,6 +40,49 @@ type ContextMap = Record<
 >;
 
 const DEFAULT_TITLE = "Note";
+
+// The notes API doesn't reliably return when a note was saved, and the
+// old fallback was `new Date()` at fetch time — so every note showed
+// "now", re-stamped on each refresh. When the server gives no date we
+// remember the time this device first saw the note (a note just
+// created here is first seen right after saving), and bump it when the
+// note is edited.
+const TIME_MAP_KEY = "notes-time-map";
+
+type TimeMap = Record<string, { createdAt: string; updatedAt: string }>;
+
+const pick = (item: any, keys: string[]): string | undefined => {
+  for (const k of keys) {
+    const v = item?.[k];
+    if (typeof v === "string" && v.trim() && v !== "null") return v;
+  }
+  return undefined;
+};
+
+const CREATED_KEYS = [
+  "createdAt", "dateCreated", "createdDate", "createdOn", "dateAdded",
+  "created", "creationDate", "date", "timestamp",
+];
+
+const UPDATED_KEYS = [
+  "updatedAt", "dateModified", "modifiedDate", "dateUpdated", "updatedDate",
+  "lastModified", "modifiedAt", "modified",
+];
+
+const loadTimeMap = async (): Promise<TimeMap> => {
+  try {
+    const raw = await AsyncStorage.getItem(TIME_MAP_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+};
+
+const saveTimeMap = async (map: TimeMap) => {
+  try {
+    await AsyncStorage.setItem(TIME_MAP_KEY, JSON.stringify(map));
+  } catch {}
+};
 
 export default function useNotes() {
   // Was state.user?.userId — confirmed directly from a real
@@ -117,10 +161,28 @@ export default function useNotes() {
       response ??
       [];
 
+    const timeMap = await loadTimeMap();
+
+    let timeMapChanged = false;
+
+    const nowIso = new Date().toISOString();
+
     const mapped: Note[] = rawNotes.map(
       (item: any) => {
         const context =
           map[item.id] ?? {};
+
+        const serverCreated = pick(item, CREATED_KEYS);
+
+        const serverUpdated = pick(item, UPDATED_KEYS);
+
+        if (!serverCreated && !timeMap[item.id]) {
+          timeMap[item.id] = { createdAt: nowIso, updatedAt: nowIso };
+
+          timeMapChanged = true;
+        }
+
+        const local = timeMap[item.id];
 
         return {
           id: item.id,
@@ -148,18 +210,22 @@ export default function useNotes() {
             context.contextRoute,
 
           createdAt:
-            item.createdAt ??
-            item.dateCreated ??
-            new Date().toISOString(),
+            serverCreated ??
+            local?.createdAt ??
+            nowIso,
 
           updatedAt:
-            item.updatedAt ??
-            item.dateModified ??
-            item.createdAt ??
-            new Date().toISOString(),
+            serverUpdated ??
+            local?.updatedAt ??
+            serverCreated ??
+            nowIso,
         };
       }
     );
+
+    if (timeMapChanged) {
+      await saveTimeMap(timeMap);
+    }
 
     return mapped;
   };
@@ -195,6 +261,10 @@ export default function useNotes() {
       setLoaded(true);
     }
   };
+
+  useGlobalRefresh(() => {
+    refresh();
+  });
 
   useEffect(() => {
     refresh();
@@ -331,6 +401,21 @@ export default function useNotes() {
         },
         token
       );
+
+      const timeMap = await loadTimeMap();
+
+      const editedAt = new Date().toISOString();
+
+      timeMap[id] = {
+        createdAt:
+          timeMap[id]?.createdAt ??
+          existing?.createdAt ??
+          editedAt,
+
+        updatedAt: editedAt,
+      };
+
+      await saveTimeMap(timeMap);
 
       await refresh();
     } catch (error: any) {

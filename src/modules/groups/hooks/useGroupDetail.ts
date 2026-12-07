@@ -18,7 +18,17 @@ export default function useGroupDetail(id?: string) {
     try {
       setLoading(true);
       setError("");
-      setGroup(await getGroupById(tenantId, id));
+      const detail = await getGroupById(tenantId, id);
+
+      // Shows how the people in a group are described, to check the
+      // name/photo fields the screen reads.
+      console.log(
+        "GROUP PERSON SAMPLE:",
+        JSON.stringify(detail.peopleInGroups?.[0]?.person ?? null),
+        JSON.stringify(detail.groupManagers?.[0]?.person ?? null)
+      );
+
+      setGroup(detail);
     } catch (e: any) {
       setError(
         e?.response?.data?.message ||

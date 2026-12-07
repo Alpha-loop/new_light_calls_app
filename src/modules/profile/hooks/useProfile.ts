@@ -1,3 +1,4 @@
+import { useGlobalRefresh } from "@/store/refreshStore";
 import { disableBiometric } from "@/utils/biometric";
 import {
   useCallback,
@@ -88,6 +89,10 @@ export default function useProfile() {
       setLoading(false);
     }
   };
+
+  useGlobalRefresh(() => {
+    loadProfile();
+  });
 
   const handleDeleteAccount = () => {
     Alert.alert(

@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useMemo,
   useState,
 } from "react";
 
@@ -21,6 +22,10 @@ import {
   useBlockedIds,
   useBlockedUsersStore,
 } from "@/modules/moderation/store/blockedUsersStore";
+
+import { likeKey, useLikeStore } from "@/store/likeStore";
+
+import { sortNewestFirst } from "@/utils/date/postAge";
 
 import { isFromBlockedAuthor } from "@/modules/moderation/utils/postAuthor";
 
@@ -62,10 +67,29 @@ export default function useCommunityFeed() {
     state => state.accessToken
   );
 
+  // Likes made elsewhere (e.g. on the post detail screen) are laid
+  // over the fetched list so they survive going back to it.
+  const likeOverrides = useLikeStore(
+    state => state.overrides
+  );
+
   const [
-    feeds,
+    rawFeeds,
     setFeeds,
   ] = useState<any[]>([]);
+
+  const feeds = useMemo(
+    () =>
+      rawFeeds.map((item: any) => {
+        const override =
+          likeOverrides[likeKey(item)];
+
+        return override
+          ? { ...item, ...override }
+          : item;
+      }),
+    [rawFeeds, likeOverrides]
+  );
 
   const [
     loading,
@@ -151,16 +175,41 @@ export default function useCommunityFeed() {
               .blockedByUser[userId]
           : undefined) ?? [];
 
-      setFeeds([
-        ...adminFeeds,
-        ...socialFeeds.filter(
-          (item: any) =>
-            !isFromBlockedAuthor(
-              item,
-              blockedNow
-            )
-        ),
-      ]);
+      // Admin and member posts interleaved by how recent they are
+      // (the server's `date` is mostly relative text, see postAge.ts).
+      // The same post can come back twice (e.g. repeated rows in a
+      // response), which duplicates React keys. Keep the first of each.
+      const seen = new Set<string>();
+
+      const unique = (list: any[]) =>
+        list.filter((item: any) => {
+          const key = `${item._source}:${item.postId}`;
+
+          if (item.postId == null) {
+            return true;
+          }
+
+          if (seen.has(key)) {
+            return false;
+          }
+
+          seen.add(key);
+
+          return true;
+        });
+
+      setFeeds(
+        sortNewestFirst(unique([
+          ...adminFeeds,
+          ...socialFeeds.filter(
+            (item: any) =>
+              !isFromBlockedAuthor(
+                item,
+                blockedNow
+              )
+          ),
+        ]))
+      );
     } catch (error) {
       console.log(
         "COMMUNITY FEED ERROR:",
@@ -229,30 +278,32 @@ export default function useCommunityFeed() {
     item: any,
     index: number
   ) => {
-    const nextIsLiked =
-      !item.isLiked;
+    const key = likeKey(item);
 
-    const copy = [...feeds];
-
-    copy[index] = {
-      ...copy[index],
-
-      isLiked: nextIsLiked,
-
-      likeCount:
-        (copy[index]
-          .likeCount || 0) +
-        (nextIsLiked ? 1 : -1),
+    const previous = {
+      isLiked: !!item.isLiked,
+      likeCount: item.likeCount || 0,
     };
 
-    setFeeds(copy);
+    const nextIsLiked = !previous.isLiked;
+
+    // Kept in the shared like store, so the detail screen and any
+    // other list show the same state.
+    useLikeStore.getState().setLike(key, {
+      isLiked: nextIsLiked,
+      likeCount: Math.max(
+        0,
+        previous.likeCount +
+          (nextIsLiked ? 1 : -1)
+      ),
+    });
 
     try {
       if (
         item._source ===
         "social"
       ) {
-        await likeSocialPost(
+        const res = await likeSocialPost(
           {
             mobileUserID:
               userId,
@@ -262,8 +313,10 @@ export default function useCommunityFeed() {
           },
           token
         );
+
+        console.log("LIKE RESPONSE (social):", res);
       } else {
-        await likeAdminPost({
+        const res = await likeAdminPost({
           tenantId,
 
           postId: item.postId,
@@ -272,6 +325,8 @@ export default function useCommunityFeed() {
 
           isLike: nextIsLiked,
         });
+
+        console.log("LIKE RESPONSE (admin):", res?.data);
       }
     } catch (error) {
       console.log(
@@ -281,7 +336,7 @@ export default function useCommunityFeed() {
 
       // Revert on failure rather than leave the UI showing a like
       // that didn't actually save.
-      setFeeds(feeds);
+      useLikeStore.getState().setLike(key, previous);
     }
   };
 

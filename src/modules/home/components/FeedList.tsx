@@ -1,3 +1,4 @@
+import { stripHtml } from "@/utils/stripHtml";
 import { useState } from "react";
 
 import {
@@ -213,14 +214,15 @@ setChurchFeeds(
         // this always lets the share happen; it only skips the
         // backend tracking call for a guest, rather than blocking
         // the whole action behind a login redirect.
+        const shareTitle = stripHtml(item.title);
+        const shareBody = stripHtml(item.content);
+
         await Share.share({
-          title: item.title,
+          title: shareTitle,
 
-          message: `
-          ${item.title}
-
-          ${item.content}
-          `,
+          message: shareTitle
+            ? `${shareTitle}\n\n${shareBody}`
+            : shareBody,
         });
 
         if (!userInfo) {

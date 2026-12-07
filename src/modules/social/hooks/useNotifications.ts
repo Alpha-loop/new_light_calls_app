@@ -1,7 +1,12 @@
 import { useGlobalRefresh } from "@/store/refreshStore";
 import { useEffect, useState } from "react";
 
+import { useChurchStore } from "@/store/churchStore";
+
+import { toList, withRequester } from "../utils/friendRequest";
+
 import {
+  getMeetupUsers,
   getPendingRequests,
   approveRequest,
   declineRequest,
@@ -20,6 +25,11 @@ export default function useNotifications() {
   const token =
     useAuthStore(
       state => state.accessToken
+    );
+
+  const tenantId =
+    useChurchStore(
+      state => state.tenantId
     );
 
   const { requireAuth } =
@@ -53,8 +63,34 @@ export default function useNotifications() {
             token
           );
 
+        const list = toList(response);
+
+        if (__DEV__) {
+          console.log(
+            "PENDING SAMPLE:",
+            JSON.stringify(list[0])?.slice(0, 400)
+          );
+        }
+
+        let members = new Map<string, any>();
+
+        if (list.length && tenantId) {
+          try {
+            const all = await getMeetupUsers(
+              tenantId,
+              user.userId,
+              token
+            );
+            members = new Map(
+              (all || []).map((m: any) => [m.id, m])
+            );
+          } catch (e) {
+            console.log("Couldn't load member names for requests:", e);
+          }
+        }
+
         setRequests(
-          response || []
+          withRequester(list, members)
         );
       } catch (
         error

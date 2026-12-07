@@ -1,3 +1,5 @@
+import { useGlobalRefresh } from "@/store/refreshStore";
+
 import {
   useEffect,
   useState,
@@ -51,19 +53,6 @@ export default function useMessages() {
             token
           );
 
-        console.log(
-          "MESSAGES:",
-          response
-        );
-
-        console.log(
-            JSON.stringify(
-                response,
-                null,
-                2
-            )
-        );
-
         setMessages(
           response || []
         );
@@ -80,11 +69,39 @@ export default function useMessages() {
 
   useEffect(() => {
     loadMessages();
-  }, []);
+
+    // Poll so the header can show a badge when a new message lands
+    // without the member having to open the inbox or pull to refresh.
+    const timer = setInterval(
+      loadMessages,
+      45000
+    );
+
+    return () =>
+      clearInterval(timer);
+  }, [user?.userId, token]);
+
+  useGlobalRefresh(() => {
+    loadMessages();
+  });
+
+  const unreadCount = (
+    Array.isArray(messages)
+      ? messages
+      : []
+  ).reduce(
+    (sum: number, item: any) =>
+      sum +
+      (Number(
+        item?.unreadMessages
+      ) || 0),
+    0
+  );
 
   return {
     loading,
     messages,
+    unreadCount,
     refresh:
       loadMessages,
   };

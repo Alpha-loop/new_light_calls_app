@@ -21,6 +21,7 @@ import {
   Settings,
   BookOpen,
   Users,
+  UserCheck,
   MessageCircle,
   LogOut,
   LogIn,
@@ -54,6 +55,12 @@ const PRIMARY_ITEMS = [
     key: "Profile",
     label: "My Profile",
     Icon: User,
+  },
+
+  {
+    key: "Friends",
+    label: "Friends",
+    Icon: UserCheck,
   },
 
   {

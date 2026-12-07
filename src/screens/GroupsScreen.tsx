@@ -32,7 +32,7 @@ import { useTheme } from "@/theme/ThemeContext";
 export default function GroupsScreen({ navigation, route }: any) {
   const { colors } = useTheme();
 
-  const { groups, loading, refreshing, error, reload, onRefresh } =
+  const { groups, myNames, loading, refreshing, error, reload, onRefresh } =
     useGroups();
 
   const [query, setQuery] = useState("");
@@ -51,12 +51,12 @@ export default function GroupsScreen({ navigation, route }: any) {
   const list = useMemo(() => {
     const q = query.trim().toLowerCase();
     return groups
-      .filter(g => (mineOnly ? isMyGroup(g) : true))
+      .filter(g => (mineOnly ? isMyGroup(g, myNames) : true))
       .filter(g => (type === "All" ? true : clean(g.groupTypeName) === type))
       .filter(g =>
         q ? `${g.name} ${clean(g.description)}`.toLowerCase().includes(q) : true
       );
-  }, [groups, query, mineOnly, type]);
+  }, [groups, query, mineOnly, type, myNames]);
 
   const Chip = ({
     label,
@@ -110,7 +110,7 @@ export default function GroupsScreen({ navigation, route }: any) {
           contentContainerStyle={styles.chips}
         >
           <Chip
-            label="Discover"
+            label="All Groups"
             active={!mineOnly}
             onPress={() => setMineOnly(false)}
           />
@@ -152,7 +152,7 @@ export default function GroupsScreen({ navigation, route }: any) {
         <FlatList
           data={list}
           keyExtractor={g => String(g.id)}
-          contentContainerStyle={{ padding: 16, gap: 12 }}
+          contentContainerStyle={{ padding: 16, gap: 8 }}
           refreshControl={
             <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
           }
@@ -189,7 +189,7 @@ export default function GroupsScreen({ navigation, route }: any) {
                       { backgroundColor: colors.primaryMuted },
                     ]}
                   >
-                    <Users size={24} color={colors.primary} />
+                    <Users size={20} color={colors.primary} />
                   </View>
                 )}
 
@@ -213,10 +213,6 @@ export default function GroupsScreen({ navigation, route }: any) {
                       {when}
                     </Text>
                   ) : null}
-                  <Text style={[styles.meta, { color: colors.textMuted }]}>
-                    {item.peopleInGroupsCount ?? 0}{" "}
-                    {item.peopleInGroupsCount === 1 ? "member" : "members"}
-                  </Text>
                 </View>
               </TouchableOpacity>
             );
@@ -244,8 +240,8 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24 },
   retry: { marginTop: 14, paddingHorizontal: 22, paddingVertical: 10, borderRadius: 20 },
   empty: { textAlign: "center", paddingVertical: 50, fontSize: 13 },
-  card: { flexDirection: "row", gap: 12, padding: 12, borderRadius: 16 },
-  thumb: { width: 76, height: 76, borderRadius: 14 },
+  card: { flexDirection: "row", alignItems: "center", gap: 12, padding: 10, borderRadius: 14 },
+  thumb: { width: 52, height: 52, borderRadius: 12 },
   thumbFallback: { alignItems: "center", justifyContent: "center" },
   name: { fontSize: 15, fontWeight: "800" },
   type: { fontSize: 11, fontWeight: "700", marginTop: 2 },

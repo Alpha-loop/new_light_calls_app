@@ -1,5 +1,7 @@
+import useAppRefresh from "@/hooks/useAppRefresh";
 import {
   ActivityIndicator,
+  RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
@@ -108,6 +110,8 @@ export default function ModernGivingScreen({
 }: any) {
   const { colors } = useTheme();
 
+  const { refreshing, onRefresh } = useAppRefresh();
+
   const fullProfile = useChurchStore(
     state => state.fullProfile
   );
@@ -164,6 +168,14 @@ export default function ModernGivingScreen({
         }}
         showsVerticalScrollIndicator={
           false
+        }
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor={colors.primary}
+            colors={[colors.primary]}
+          />
         }
       >
         <Text

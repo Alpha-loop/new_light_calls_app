@@ -26,13 +26,20 @@ import useHome from "@/modules/home/hooks/useHome";
 
 import useRequireAuth from "@/modules/auth/hooks/useRequireAuth";
 
+import { stripHtml } from "@/utils/stripHtml";
+
 import { useTheme } from "@/theme/ThemeContext";
 
 export default function GrowScreen({ navigation }: any) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const { devotional, videos, loading, onRefresh, refreshing } = useHome();
-  const video: any = videos?.[0];
+  const { devotional, feeds, loading, onRefresh, refreshing } = useHome();
+
+  // Latest post categorised "Sermon" in the backend (separate from the
+  // Daily Devotional).
+  const sermon: any = (feeds as any[]).find(f =>
+    /sermon/i.test(f?.postCategoryName || "")
+  );
   const { requireAuth } = useRequireAuth();
 
   return (
@@ -48,6 +55,8 @@ export default function GrowScreen({ navigation }: any) {
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       }
     >
+      <Text style={[styles.title, { color: colors.textPrimary }]}>Grow</Text>
+
       <View>
         <SectionHeading
           title="Devotionals"
@@ -71,20 +80,74 @@ export default function GrowScreen({ navigation }: any) {
               />
             ) : null}
             <View style={{ padding: 14 }}>
-              <Text style={[styles.cat, { color: colors.primary }]}>
-                TODAY'S DEVOTIONAL
-              </Text>
               <Text
                 numberOfLines={2}
                 style={[styles.cardTitle, { color: colors.textPrimary }]}
               >
-                {devotional.title}
+                {stripHtml(devotional.title)}
+              </Text>
+              <Text style={[styles.more, { color: colors.primary }]}>
+                Read devotional
               </Text>
             </View>
           </TouchableOpacity>
         ) : (
           <Text style={{ color: colors.textMuted, fontSize: 13 }}>
-            {loading ? "Loading…" : "No devotional for today yet."}
+            {loading ? "Loading…" : "No devotional posted today."}
+          </Text>
+        )}
+      </View>
+
+      <View>
+        <SectionHeading
+          title="Sunday's Sermon"
+          actionLabel="Previous"
+          onAction={() =>
+            navigation.navigate("FeedCategory", {
+              title: "Sunday's Sermon",
+              match: "sermon",
+            })
+          }
+        />
+        {sermon ? (
+          <TouchableOpacity
+            activeOpacity={0.92}
+            onPress={() =>
+              navigation.navigate("FeedsDetail", { feed: sermon })
+            }
+            style={[styles.card, { backgroundColor: colors.surface }]}
+          >
+            {sermon.mediaUrl && sermon.mediaUrl !== "null" ? (
+              <Image
+                source={{ uri: sermon.mediaUrl }}
+                cachePolicy="memory-disk"
+                contentFit="cover"
+                style={styles.cardImage}
+              />
+            ) : null}
+            <View style={{ padding: 14 }}>
+              <Text
+                numberOfLines={2}
+                style={[styles.cardTitle, { color: colors.textPrimary }]}
+              >
+                {stripHtml(sermon.title)}
+              </Text>
+              {stripHtml(sermon.content) ? (
+                <Text
+                  numberOfLines={4}
+                  style={[styles.body, { color: colors.textSecondary }]}
+                >
+                  {stripHtml(sermon.content)}
+                </Text>
+              ) : null}
+              <Text style={[styles.more, { color: colors.primary }]}>
+                Read more
+              </Text>
+            </View>
+          </TouchableOpacity>
+        ) : (
+          <Text style={{ color: colors.textMuted, fontSize: 13 }}>
+            {loading ? "Loading…" : "No sermon posted yet."}
           </Text>
         )}
       </View>
@@ -97,50 +160,6 @@ export default function GrowScreen({ navigation }: any) {
           subtitle="Read, search and journal on scripture"
           onPress={() => navigation.navigate("Bible")}
         />
-      </View>
-
-      <View>
-        <SectionHeading
-          title="Sunday's Sermon"
-          actionLabel="All sermons"
-          onAction={() => navigation.navigate("Media")}
-        />
-        {video ? (
-          <TouchableOpacity
-            activeOpacity={0.92}
-            onPress={() =>
-              navigation.navigate("ViewVideoDetails", {
-                data: video,
-                videoDetails: videos,
-              })
-            }
-            style={[styles.card, { backgroundColor: colors.surface }]}
-          >
-            {video.thumbnailUrl ? (
-              <Image
-                source={{ uri: video.thumbnailUrl }}
-                cachePolicy="memory-disk"
-                contentFit="cover"
-                style={styles.cardImage}
-              />
-            ) : null}
-            <View style={{ padding: 14 }}>
-              <Text
-                numberOfLines={2}
-                style={[styles.cardTitle, { color: colors.textPrimary }]}
-              >
-                {video.title}
-              </Text>
-              <Text style={[styles.more, { color: colors.primary }]}>
-                Watch now
-              </Text>
-            </View>
-          </TouchableOpacity>
-        ) : (
-          <Text style={{ color: colors.textMuted, fontSize: 13 }}>
-            {loading ? "Loading…" : "No sermon posted yet."}
-          </Text>
-        )}
       </View>
 
       <View style={{ gap: 10 }}>
@@ -179,7 +198,7 @@ export default function GrowScreen({ navigation }: any) {
 
 const styles = StyleSheet.create({
   eyebrow: { fontSize: 11, fontWeight: "800", letterSpacing: 0.8 },
-  title: { fontSize: 26, fontWeight: "800", marginTop: 4 },
+  title: { fontSize: 26, fontWeight: "800" },
   sub: { fontSize: 13, marginTop: 4, lineHeight: 19 },
   card: { borderRadius: 16, overflow: "hidden" },
   cardImage: { width: "100%", height: 150 },

@@ -297,7 +297,7 @@ export default function ModernCommunityScreen({
         feeds.map(
           (item: any, index: number) => (
             <CommunityFeedCard
-              key={item.postId}
+              key={`${item._source ?? "post"}-${item.postId ?? index}`}
               item={item}
               churchName={
                 fullProfile?.churchName

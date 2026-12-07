@@ -20,7 +20,12 @@ import {
 
 import useNotifications from "@/modules/social/hooks/useNotifications";
 
-import useCommunityFeed from "@/modules/home/hooks/useCommunityFeed";
+import useAnnouncements from "@/modules/social/hooks/useAnnouncements";
+
+import {
+  notificationKey,
+  useNotificationReadStore,
+} from "@/store/notificationReadStore";
 
 import { formatDevotionalDate } from "../screenUtils/formatDevotionalDate";
 
@@ -47,9 +52,17 @@ export default function ModernNotificationsScreen({
 
   const {
     loading: feedLoading,
-    feeds,
-    onRefresh: refreshFeed,
-  } = useCommunityFeed();
+    announcements,
+    refresh: refreshFeed,
+    readKeys,
+  } = useAnnouncements();
+
+  const markRead = useNotificationReadStore(
+    state => state.markRead
+  );
+
+  const isRead = (item: any) =>
+    readKeys.includes(notificationKey(item));
 
   const loading =
     requestsLoading &&
@@ -61,12 +74,6 @@ export default function ModernNotificationsScreen({
       refreshFeed(),
     ]);
   };
-
-  const announcements =
-    feeds.filter(
-      (item: any) =>
-        item._source === "admin"
-    );
 
   return (
     <View
@@ -288,17 +295,23 @@ export default function ModernNotificationsScreen({
                     index
                   }
                   activeOpacity={0.85}
-                  onPress={() =>
+                  onPress={() => {
+                    markRead(
+                      notificationKey(item)
+                    );
                     navigation.navigate(
                       "FeedsDetail",
                       {
                         feed: item,
                       }
-                    )
-                  }
+                    );
+                  }}
                   style={[
                     styles.announcementCard,
-                    { backgroundColor: colors.surface },
+                    {
+                      backgroundColor: colors.surface,
+                      opacity: isRead(item) ? 0.6 : 1,
+                    },
                   ]}
                 >
                   <View
@@ -311,6 +324,19 @@ export default function ModernNotificationsScreen({
                       size={16}
                       color={colors.primary}
                     />
+                    {!isRead(item) ? (
+                      <View
+                        style={{
+                          position: "absolute",
+                          top: -2,
+                          right: -2,
+                          width: 8,
+                          height: 8,
+                          borderRadius: 4,
+                          backgroundColor: colors.danger,
+                        }}
+                      />
+                    ) : null}
                   </View>
 
                   <View

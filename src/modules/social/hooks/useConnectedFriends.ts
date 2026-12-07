@@ -1,3 +1,4 @@
+import { useGlobalRefresh } from "@/store/refreshStore";
 import {
   useEffect,
   useMemo,
@@ -133,6 +134,12 @@ export default function useConnections() {
       loadData();
     }
   }, [tenantId, user?.userId, token]);
+
+  useGlobalRefresh(() => {
+    if (tenantId && user?.userId && token) {
+      loadData();
+    }
+  });
 
   
 

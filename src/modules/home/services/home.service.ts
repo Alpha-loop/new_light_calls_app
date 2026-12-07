@@ -90,10 +90,18 @@ export const getFeeds =
   ,
     options?: FeedQueryOptions
   ) => {
+    const body = buildFeedBody(tenantId, options);
+
+    console.log(
+      "FEEDS REQUEST:",
+      `POST /portal/${tenantId}/feeds`,
+      JSON.stringify(body, null, 2)
+    );
+
     const response =
       await api.post(
         `/portal/${tenantId}/feeds`,
-        buildFeedBody(tenantId, options)
+        body
       );
 
     console.log(

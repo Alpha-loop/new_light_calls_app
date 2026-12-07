@@ -1,3 +1,5 @@
+import { stripHtml } from "@/utils/stripHtml";
+import { useCommentCount } from "@/store/postCommentsStore";
 import { displayPosterName } from "@/utils/posterName";
 import {
   StyleSheet,
@@ -67,6 +69,7 @@ export default function CommunityFeedCard({
   onMore,
 }: Props) {
   const { colors } = useTheme();
+  const commentCount = useCommentCount(item);
 
   const posterName =
     getPosterName(
@@ -191,7 +194,7 @@ export default function CommunityFeedCard({
           ]}
           numberOfLines={5}
         >
-          {item.content}
+          {stripHtml(item.content)}
         </Text>
 
         {item.mediaUrl ? (
@@ -256,8 +259,7 @@ export default function CommunityFeedCard({
               { color: colors.textSecondary },
             ]}
           >
-            {item.comments
-              ?.length ?? 0}
+            {commentCount}
           </Text>
         </TouchableOpacity>
       </View>

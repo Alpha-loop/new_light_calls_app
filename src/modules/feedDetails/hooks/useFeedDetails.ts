@@ -4,10 +4,16 @@ import { Share } from "react-native";
 import { useAuthStore } from "@/store/authStore";
 
 import {
-likePost,
+likePost as likeAdminPost,
 commentOnPost,
 sharePost,
 } from "@/modules/home/services/home.service";
+
+import { likePost as likeSocialPost } from "@/modules/social/services/social.service";
+
+import { useChurchStore } from "@/store/churchStore";
+
+import { likeKey, useLikeStore } from "@/store/likeStore";
 
 import {
 FeedDetail,
@@ -24,7 +30,9 @@ const token = useAuthStore(
 state => state.accessToken
 );
 
-console.log(feed, 'sbdajhbsbhjasd')
+const churchTenantId = useChurchStore(
+state => state.tenantId
+);
 
 const [
 commentMessage,
@@ -55,37 +63,71 @@ setIsLiked,
 feed?.isLiked ?? false
 );
 
+const [
+likeCount,
+setLikeCount,
+] = useState<number>(
+feed?.likeCount ?? 0
+);
+
 const toggleLike =
 async () => {
+const previous = { isLiked, likeCount };
+
+const nextLiked = !isLiked;
+
+const nextCount = Math.max(
+0,
+likeCount + (nextLiked ? 1 : -1)
+);
+
+setIsLiked(nextLiked);
+setLikeCount(nextCount);
+
+// Tell the lists straight away, so the like is still there when
+// the person goes back.
+useLikeStore.getState().setLike(
+likeKey(feed),
+{ isLiked: nextLiked, likeCount: nextCount }
+);
+
 try {
-const newLikeState =
-!isLiked;
+if ((feed as any)?._source === "social") {
+// Member posts use their own endpoint (it toggles server-side).
+const res = await likeSocialPost(
+{
+mobileUserID: user?.userId as string,
+postId: feed.postId,
+},
+token
+);
 
+console.log("LIKE RESPONSE (social):", res);
+} else {
+// tenantId comes from churchStore: the signed-in user object
+// doesn't reliably carry one, which sent this to
+// /portal/undefined/feeds/like and silently saved nothing.
+const res = await likeAdminPost({
+tenantId: churchTenantId as string,
+postId: feed.postId,
+userId: user?.userId as string,
+isLike: nextLiked,
+});
 
-    setIsLiked(
-      newLikeState
-    );
+console.log("LIKE RESPONSE (admin):", res?.data);
+}
+} catch (error) {
+console.log("LIKE ERROR:", error);
 
-    await likePost({
-      tenantId:
-        user?.tenantID ||
-        user?.tenantId,
+// Didn't save: put it back rather than show a like that isn't real.
+setIsLiked(previous.isLiked);
+setLikeCount(previous.likeCount);
 
-      postId:
-        feed.postId,
-
-      userId:
-        user?.userId,
-
-      isLike:
-        newLikeState,
-    });
-  } catch (error) {
-    console.log(
-      "LIKE ERROR:",
-      error
-    );
-  }
+useLikeStore.getState().setLike(
+likeKey(feed),
+previous
+);
+}
 };
 
 
@@ -234,6 +276,7 @@ const relatedFeeds = <any[]>([]);
 
 return {
 feed,
+  likeCount,
 
 isLiked,
 

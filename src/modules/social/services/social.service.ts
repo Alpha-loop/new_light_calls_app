@@ -1,3 +1,5 @@
+import { toFriendshipBody } from "../utils/friendRequest";
+
 import { api } from "@/services/apiClient";
 
 export const getMeetupUsers = async (
@@ -88,7 +90,11 @@ export const requestFriendship =
     const response =
       await api.post(
         "/portal/Socials/RequestFriendShip",
-        payload,
+        toFriendshipBody(
+          payload.FriendRequesterID,
+          payload.FriendApproverID,
+          payload
+        ),
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -130,6 +136,11 @@ export const likePost = async (
         Authorization: `Bearer ${token}`,
       },
     }
+  );
+
+  console.log(
+    "LIKE POST RESPONSE:",
+    response
   );
 
   return response.data;
@@ -209,7 +220,11 @@ export const approveRequest = async (
   const response =
     await api.post(
       "/portal/Socials/ApproveFriendShip",
-      payload,
+      toFriendshipBody(
+          payload.FriendRequesterID,
+          payload.FriendApproverID,
+          payload
+        ),
       {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -233,7 +248,11 @@ export const declineRequest = async (
   const response =
     await api.post(
       "/portal/Socials/DeclineFriendShipRequest",
-      payload,
+      toFriendshipBody(
+          payload.FriendRequesterID,
+          payload.FriendApproverID,
+          payload
+        ),
       {
         headers: {
           Authorization: `Bearer ${token}`,

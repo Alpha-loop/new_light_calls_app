@@ -187,7 +187,7 @@ export default function ModernMessagesScreen({
             onChangeText={
               setSearchText
             }
-            placeholder="Search messages or parishioners..."
+            placeholder="Search messages..."
             placeholderTextColor={colors.textMuted}
             style={[
               styles.searchInput,

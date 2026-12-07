@@ -38,6 +38,7 @@ import CommunityScreen from "@/screens/CommunityScreen";
 import PostDetailScreen from "@/screens/PostDetailScreen";
 import MessagesScreen from "@/screens/MessagesScreen";
 import NewChatScreen from "@/screens/NewChatScreen";
+import FriendsScreen from "@/screens/FriendsScreen";
 import ChatScreen from "@/screens/ChatScreen";
 import NotificationsScreen from "@/screens/NotificationsScreen";
 import DevotionalsScreen from "@/screens/DevotionalsScreen";
@@ -247,6 +248,11 @@ export default function AppNavigator() {
             component={
               NewChatScreen
             }
+          />
+
+          <Stack.Screen
+            name="Friends"
+            component={FriendsScreen}
           />
 
           <Stack.Screen

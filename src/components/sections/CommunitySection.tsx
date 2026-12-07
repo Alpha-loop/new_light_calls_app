@@ -1,3 +1,4 @@
+import { useCommentCount } from "@/store/postCommentsStore";
 import { stripHtml } from "@/utils/stripHtml";
 import {
   StyleSheet,
@@ -29,6 +30,7 @@ export default function CommunitySection({
   onPress,
 }: Props) {
   const { colors } = useTheme();
+  const commentCount = useCommentCount(feed);
 
   if (!feed) {
     return null;
@@ -131,7 +133,7 @@ export default function CommunitySection({
               { color: colors.textSecondary },
             ]}
           >
-            {feed.comments?.length ?? 0}
+            {commentCount}
           </Text>
         </View>
       </View>

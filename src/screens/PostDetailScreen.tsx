@@ -1,5 +1,7 @@
 import { displayPosterName } from "@/utils/posterName";
 import { stripHtml } from "@/utils/stripHtml";
+
+import { shortTime } from "@/utils/date/shortTime";
 import { HEADER_TOP_PADDING } from "@/theme/layout";
 
 import { useRef } from "react";
@@ -30,6 +32,8 @@ import {
 import useFeedDetails from "@/modules/feedDetails/hooks/useFeedDetails";
 
 import { useChurchStore } from "@/store/churchStore";
+
+import { useAuthStore } from "@/store/authStore";
 
 import { formatDevotionalDate } from "../screenUtils/formatDevotionalDate";
 
@@ -74,6 +78,32 @@ const getInitial = (
   name?.trim()?.[0]?.toUpperCase() ||
   "?";
 
+// Comments from the server carry the commenter inside
+// `personBasicInfoDTO`; ones just posted from this screen carry
+// `commenterName` / `commenterPicture`. Reads either, and falls back
+// to "You" for the signed-in user's own comment, else "Member".
+const commenterOf = (comment: any, myUserId?: string) => {
+  const dto = comment?.personBasicInfoDTO;
+
+  const dtoName = [dto?.firstName, dto?.lastName]
+    .filter((part: any) => part && part !== "null")
+    .join(" ");
+
+  const name =
+    comment?.commenterName ||
+    dtoName ||
+    (myUserId && comment?.userId === myUserId ? "You" : "Member");
+
+  const photo =
+    comment?.photo || comment?.commenterPicture || dto?.photo || "";
+
+  return {
+    name,
+    // The backend's placeholder avatar isn't a real photo; initials look better.
+    photo: /default-avatar/i.test(photo) ? "" : photo,
+  };
+};
+
 export default function ModernPostDetailScreen({
   navigation,
   route,
@@ -98,6 +128,28 @@ export default function ModernPostDetailScreen({
     useRef<NoteEditorHandle>(
       null
     );
+
+  // The post's topic (announcements and church posts carry a title).
+  // Hidden when it's empty, the literal "null" the backend sends for
+  // unset text, or just the opening words of the body (member posts
+  // get a title derived from their content, which would repeat).
+  const postTitle = (() => {
+    const raw =
+      typeof feed?.title === "string" ? feed.title.trim() : "";
+
+    if (!raw || raw.toLowerCase() === "null") {
+      return "";
+    }
+
+    const body = stripHtml(feed?.content ?? "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .toLowerCase();
+
+    const compact = raw.replace(/…|\.\.\./g, "").toLowerCase();
+
+    return body.startsWith(compact) ? "" : raw;
+  })();
 
   // Label is a short snippet of the post itself — a post has no
   // title of its own, and "Post" alone would make every note from
@@ -149,6 +201,8 @@ export default function ModernPostDetailScreen({
       }
     );
 
+  const user = useAuthStore(state => state.user);
+
   const fullProfile = useChurchStore(
     state => state.fullProfile
   );
@@ -165,6 +219,7 @@ export default function ModernPostDetailScreen({
 
   const {
     isLiked,
+    likeCount,
     toggleLike,
     handleShare,
     commentMessage,
@@ -251,6 +306,17 @@ export default function ModernPostDetailScreen({
             },
           ]}
         >
+          {postTitle ? (
+            <Text
+              style={[
+                styles.postTitle,
+                { color: colors.textPrimary },
+              ]}
+            >
+              {postTitle}
+            </Text>
+          ) : null}
+
           <View
             style={
               styles.header
@@ -396,8 +462,7 @@ export default function ModernPostDetailScreen({
                   { color: colors.textSecondary },
                 ]}
               >
-                {feed.likeCount ??
-                  0}
+                {likeCount}
               </Text>
             </TouchableOpacity>
 
@@ -472,7 +537,10 @@ export default function ModernPostDetailScreen({
           (
             comment: any,
             index: number
-          ) => (
+          ) => {
+            const who = commenterOf(comment, user?.userId);
+
+            return (
             <View
               key={
                 comment.commentId ??
@@ -482,14 +550,11 @@ export default function ModernPostDetailScreen({
                 styles.commentRow
               }
             >
-              {comment.photo ||
-              comment.commenterPicture ? (
+              {who.photo ? (
                 <Image
               cachePolicy="memory-disk"
                   source={{
-                    uri:
-                      comment.photo ||
-                      comment.commenterPicture,
+                    uri: who.photo,
                   }}
                   style={
                     styles.commentAvatar
@@ -509,7 +574,7 @@ export default function ModernPostDetailScreen({
                     }
                   >
                     {getInitial(
-                      comment.commenterName
+                      who.name
                     )}
                   </Text>
                 </View>
@@ -532,9 +597,7 @@ export default function ModernPostDetailScreen({
                       { color: colors.textPrimary },
                     ]}
                   >
-                    {
-                      comment.commenterName
-                    }
+                    {who.name}
                   </Text>
 
                   {comment.commentDate ? (
@@ -544,9 +607,9 @@ export default function ModernPostDetailScreen({
                         { color: colors.textMuted },
                       ]}
                     >
-                      {
+                      {shortTime(
                         comment.commentDate
-                      }
+                      )}
                     </Text>
                   ) : null}
                 </View>
@@ -563,7 +626,8 @@ export default function ModernPostDetailScreen({
                 </Text>
               </View>
             </View>
-          )
+            );
+          }
         )}
       </ScrollView>
 
@@ -716,6 +780,16 @@ const styles = StyleSheet.create({
     fontSize: 12,
 
     marginTop: 2,
+  },
+
+  postTitle: {
+    fontSize: 20,
+
+    fontWeight: "700",
+
+    lineHeight: 26,
+
+    marginBottom: 14,
   },
 
   content: {

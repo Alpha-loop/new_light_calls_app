@@ -1,9 +1,7 @@
-import {
-  ActivityIndicator,
-  useState,
-} from "react";
+import { useState } from "react";
 
 import {
+  ActivityIndicator,
   ScrollView,
   StyleSheet,
   Text,

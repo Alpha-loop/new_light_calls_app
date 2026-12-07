@@ -53,6 +53,12 @@ export default function HomeDashboardScreen({ navigation }: any) {
   const insets = useSafeAreaInsets();
 
   const { devotional, videos, feeds, onRefresh, refreshing } = useHome();
+
+  // Sunday's Sermon = the latest church post categorised "Sermon" in
+  // the backend. It is separate from the Daily Devotional.
+  const sermon: any = (feeds as any[]).find(f =>
+    /sermon/i.test(f?.postCategoryName || "")
+  );
   const { events } = useEvents();
   const { profile } = useProfile();
   const isGuest = useAuthStore(s => s.isGuest);
@@ -190,24 +196,64 @@ export default function HomeDashboardScreen({ navigation }: any) {
           actionLabel="Service Times"
           onAction={() => navigation.navigate("AboutChurch")}
         />
-        <TouchableOpacity
-          activeOpacity={0.9}
-          onPress={() => navigation.navigate("AboutChurch")}
-          style={[
-            styles.card,
-            { backgroundColor: colors.surface, padding: 16 },
-          ]}
-        >
-          <Text style={[styles.cardTitle, { color: colors.textPrimary }]}>
-            Join us for worship
-          </Text>
-          <Text style={[styles.body, { color: colors.textSecondary }]}>
-            See when and where we gather.
-          </Text>
-          <Text style={[styles.watch, { color: colors.primary }]}>
-            View service times
-          </Text>
-        </TouchableOpacity>
+        {video ? (
+          <TouchableOpacity
+            activeOpacity={0.92}
+            onPress={() =>
+              navigation.navigate("ViewVideoDetails", {
+                data: video,
+                videoDetails: videos,
+              })
+            }
+            style={[styles.card, { backgroundColor: colors.surface }]}
+          >
+            <View style={{ backgroundColor: colors.placeholder }}>
+              {video.thumbnailUrl ? (
+                <Image
+                  source={{ uri: video.thumbnailUrl }}
+                  cachePolicy="memory-disk"
+                  contentFit="cover"
+                  style={styles.videoThumb}
+                />
+              ) : (
+                <View style={styles.videoThumb} />
+              )}
+              <View style={styles.play}>
+                <Play size={22} color="#FFFFFF" fill="#FFFFFF" />
+              </View>
+            </View>
+            <View style={{ padding: 14 }}>
+              <Text
+                numberOfLines={2}
+                style={[styles.cardTitle, { color: colors.textPrimary }]}
+              >
+                {video.title}
+              </Text>
+              <Text style={[styles.watch, { color: colors.primary }]}>
+                Watch now
+              </Text>
+            </View>
+          </TouchableOpacity>
+        ) : (
+          <TouchableOpacity
+            activeOpacity={0.9}
+            onPress={() => navigation.navigate("AboutChurch")}
+            style={[
+              styles.card,
+              { backgroundColor: colors.surface, padding: 16 },
+            ]}
+          >
+            <Text style={[styles.cardTitle, { color: colors.textPrimary }]}>
+              Join us for worship
+            </Text>
+            <Text style={[styles.body, { color: colors.textSecondary }]}>
+              See when and where we gather.
+            </Text>
+            <Text style={[styles.watch, { color: colors.primary }]}>
+              View service times
+            </Text>
+          </TouchableOpacity>
+        )}
       </View>
 
       {latestPosts.length ? (
@@ -326,49 +372,43 @@ export default function HomeDashboardScreen({ navigation }: any) {
         </View>
       ) : null}
 
-      {video ? (
+      {sermon ? (
         <View>
           <SectionHeading
             title="Sunday's Sermon"
-            actionLabel="All sermons"
-            onAction={() => navigation.navigate("Media")}
+            actionLabel="Previous"
+            onAction={() =>
+              navigation.navigate("FeedCategory", {
+                title: "Sunday's Sermon",
+                match: "sermon",
+              })
+            }
           />
           <TouchableOpacity
             activeOpacity={0.92}
-            onPress={() =>
-              navigation.navigate("ViewVideoDetails", {
-                data: video,
-                videoDetails: videos,
-              })
-            }
-            style={[styles.card, { backgroundColor: colors.surface }]}
+            onPress={() => navigation.navigate("FeedsDetail", { feed: sermon })}
+            style={[
+              styles.card,
+              { backgroundColor: colors.surface, padding: 16 },
+            ]}
           >
-            <View style={{ backgroundColor: colors.placeholder }}>
-              {video.thumbnailUrl ? (
-                <Image
-                  source={{ uri: video.thumbnailUrl }}
-                  cachePolicy="memory-disk"
-                  contentFit="cover"
-                  style={styles.videoThumb}
-                />
-              ) : (
-                <View style={styles.videoThumb} />
-              )}
-              <View style={styles.play}>
-                <Play size={22} color="#FFFFFF" fill="#FFFFFF" />
-              </View>
-            </View>
-            <View style={{ padding: 14 }}>
+            <Text
+              numberOfLines={2}
+              style={[styles.cardTitle, { color: colors.textPrimary }]}
+            >
+              {stripHtml(sermon.title)}
+            </Text>
+            {stripHtml(sermon.content) ? (
               <Text
-                numberOfLines={2}
-                style={[styles.cardTitle, { color: colors.textPrimary }]}
+                numberOfLines={4}
+                style={[styles.body, { color: colors.textSecondary }]}
               >
-                {video.title}
+                {stripHtml(sermon.content)}
               </Text>
-              <Text style={[styles.watch, { color: colors.primary }]}>
-                Watch now
-              </Text>
-            </View>
+            ) : null}
+            <Text style={[styles.watch, { color: colors.primary }]}>
+              Read more
+            </Text>
           </TouchableOpacity>
         </View>
       ) : null}
@@ -418,7 +458,7 @@ const styles = StyleSheet.create({
   },
   quickLabel: { fontSize: 11, fontWeight: "700", textAlign: "center" },
   card: { borderRadius: 16, overflow: "hidden" },
-  videoThumb: { width: "100%", height: 190 },
+  videoThumb: { width: "100%", aspectRatio: 16 / 9 },
   play: {
     position: "absolute",
     alignSelf: "center",

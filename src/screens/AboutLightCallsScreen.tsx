@@ -8,22 +8,13 @@ import { ChevronRight, FileText, ShieldCheck } from "lucide-react-native";
 
 import PageHeader from "@/components/PageHeader";
 
-import { useChurchStore } from "@/store/churchStore";
-
 import { useTheme } from "@/theme/ThemeContext";
 
-const PRIVACY_URL =
-  process.env.EXPO_PUBLIC_PRIVACY_POLICY_URL ||
-  "https://foursquarevgc.org/privacy";
-const TERMS_URL =
-  process.env.EXPO_PUBLIC_TERMS_URL || "https://foursquarevgc.org/terms";
+import { PRIVACY_URL, TERMS_URL } from "@/config/legal";
 
 export default function AboutLightCallsScreen() {
   const { colors } = useTheme();
-  const churchName: string =
-    (useChurchStore(s => s.fullProfile) as any)?.churchName || "";
-
-  const version = Constants.expoConfig?.version ?? "1.0.0";
+    const version = Constants.expoConfig?.version ?? "1.0.0";
 
   const links = [
     { label: "Privacy Policy", url: PRIVACY_URL, Icon: ShieldCheck },
@@ -52,15 +43,29 @@ export default function AboutLightCallsScreen() {
         </Text>
 
         <Text style={[styles.tagline, { color: colors.primary }]}>
-          Stay connected. Grow in Christ. Shine His light.
+          “Stay connected. Grow in Christ. Shine His light.”
+        </Text>
+
+        <Text style={[styles.lead, { color: colors.textPrimary }]}>
+          You belong to more than a congregation. You belong to a community.
         </Text>
 
         <Text style={[styles.body, { color: colors.textSecondary }]}>
-          LightCalls is the digital home of{" "}
-          {churchName || "our church"}. Use it to read devotionals and the
-          Bible, watch services, stay up to date with church updates, connect
-          with the church family and groups, give, and reach the church
-          office.
+          LightCalls is the digital home of FOURSQUARE GOSPEL CHURCH, VGC,
+          created to help you stay connected, grow in Christ and participate
+          fully in the life of the church.
+        </Text>
+
+        <Text style={[styles.body, { color: colors.textSecondary }]}>
+          Through LightCalls, you can access devotionals and spiritual
+          resources, receive church updates, connect with the church family,
+          discover events and programmes, give, join groups and access the
+          support and services of the church office.
+        </Text>
+
+        <Text style={[styles.verse, { color: colors.textMuted }]}>
+          “…that you may declare the praises of Him who called you out of
+          darkness into His marvellous light.” 1 Peter 2:9
         </Text>
 
         <View
@@ -97,6 +102,8 @@ const styles = StyleSheet.create({
   name: { fontSize: 26, fontWeight: "800", marginTop: 14 },
   version: { fontSize: 12, marginTop: 4 },
   tagline: { fontSize: 13, fontWeight: "700", fontStyle: "italic", marginTop: 14, textAlign: "center" },
+  lead: { fontSize: 15, fontWeight: "700", lineHeight: 22, marginTop: 18, textAlign: "center" },
+  verse: { fontSize: 13, fontStyle: "italic", lineHeight: 20, marginTop: 18, textAlign: "center" },
   body: { fontSize: 14, lineHeight: 22, marginTop: 18, textAlign: "center" },
   card: { alignSelf: "stretch", borderRadius: 16, marginTop: 26 },
   row: { flexDirection: "row", alignItems: "center", gap: 12, padding: 16 },

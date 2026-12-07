@@ -122,7 +122,7 @@ export default function MediaTypeToggle({
             },
           ]}
         >
-          Audios
+          Audio
         </Text>
       </TouchableOpacity>
     </View>

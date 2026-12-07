@@ -391,8 +391,9 @@ export default function useManageProfile(
             "http"
           )
         ) {
+          // Backend confirmed the upload field is "ProfileImage".
           formData.append(
-            "picture",
+            "ProfileImage",
             {
               uri: imageUri,
               name: imageMeta.current.name,
@@ -400,6 +401,15 @@ export default function useManageProfile(
             } as any
           );
         }
+
+        console.log(
+          "PROFILE PAYLOAD:",
+          JSON.stringify(
+            (formData as any)._parts ?? [],
+            null,
+            2
+          )
+        );
 
         const response =
           await updateProfile(

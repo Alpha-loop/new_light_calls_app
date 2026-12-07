@@ -14,7 +14,10 @@ import {
 import {
   ChevronLeft,
   Search,
+  StickyNote,
 } from "lucide-react-native";
+
+import useRequireAuth from "@/modules/auth/hooks/useRequireAuth";
 
 import { useTheme } from "@/theme/ThemeContext";
 
@@ -31,6 +34,8 @@ export default function BibleScreen({
   navigation,
 }: any) {
   const { colors } = useTheme();
+
+  const { requireAuth } = useRequireAuth();
 
   const [
     testament,
@@ -98,9 +103,27 @@ export default function BibleScreen({
           Bible
         </Text>
 
-        <View
-          style={{ width: 22 }}
-        />
+        <TouchableOpacity
+          onPress={() =>
+            requireAuth(
+              () =>
+                navigation.navigate(
+                  "MyNotes"
+                ),
+              {
+                message:
+                  "Sign in to view your notes.",
+              }
+            )
+          }
+          hitSlop={14}
+          accessibilityLabel="My notes"
+        >
+          <StickyNote
+            size={22}
+            color={colors.textPrimary}
+          />
+        </TouchableOpacity>
       </View>
 
       <ScrollView
