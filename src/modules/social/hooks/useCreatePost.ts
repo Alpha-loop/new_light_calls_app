@@ -127,6 +127,8 @@ export default function useCreatePost(
         // endpoint is confirmed, the fix is: upload imageUri
         // there first, then put its returned URL here instead of
         // null.
+        const createdAt = new Date().toISOString();
+        const person = user?.person ?? user?.personBasicInfoDTO ?? user;
         const payload = {
           title: content
             .slice(0, 80)
@@ -158,7 +160,7 @@ export default function useCreatePost(
 
           mediaChannels: [""],
 
-          date: new Date().toISOString(),
+          date: createdAt,
 
           pageId: null,
 
@@ -204,7 +206,7 @@ export default function useCreatePost(
 
           content,
 
-          date: payload.date,
+          date: createdAt,
 
           isLiked: false,
 
@@ -219,12 +221,12 @@ export default function useCreatePost(
           posterDetails: {
             person: {
               firstName:
-                user?.firstName,
+                person?.firstName,
 
               lastName:
-                user?.lastName,
+                person?.lastName,
 
-              photo: user?.photo,
+              photo: person?.photo ?? person?.pictureUrl ?? user?.photo,
             },
           },
         });

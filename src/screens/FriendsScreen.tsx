@@ -3,6 +3,7 @@ import { HEADER_TOP_PADDING } from "@/theme/layout";
 import {
   ActivityIndicator,
   FlatList,
+  TextInput,
   RefreshControl,
   StyleSheet,
   Text,
@@ -12,39 +13,49 @@ import {
 
 import { Image } from "expo-image";
 
-import { ChevronLeft, MessageCircle } from "lucide-react-native";
+import { ChevronLeft, MessageCircle, Search } from "lucide-react-native";
+import { useMemo, useState } from "react";
 
 import useFriends from "@/modules/social/hooks/useFriends";
 
 import { useAuthStore } from "@/store/authStore";
+import { useNavigation } from "@react-navigation/native";
 
 import { useBlockedIds } from "@/modules/moderation/store/blockedUsersStore";
 
 import { useTheme } from "@/theme/ThemeContext";
 
-export default function FriendsScreen({ navigation }: any) {
+export default function FriendsScreen({ navigation, embedded = false }: any) {
+  const [query, setQuery] = useState("");
   const { colors } = useTheme();
+  const parentNavigation = useNavigation<any>();
+  const nav = navigation || parentNavigation;
 
   const { friends: all, loading, refreshing, refresh } = useFriends();
 
   const currentUserId = useAuthStore(state => state.user?.userId);
   const blockedIds = useBlockedIds(currentUserId);
 
-  const friends = all.filter(f => !blockedIds.includes(f.id));
+  const friends = useMemo(() => all
+    .filter(f => !blockedIds.includes(f.id))
+    .filter(f => `${f.fullName} ${f.address || ""}`.toLowerCase().includes(query.trim().toLowerCase())), [all, blockedIds, query]);
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <View style={styles.topBar}>
-        <TouchableOpacity onPress={() => navigation.goBack()} hitSlop={8}>
-          <ChevronLeft size={22} color={colors.textPrimary} />
-        </TouchableOpacity>
-
-        <Text style={[styles.topBarTitle, { color: colors.textPrimary }]}>
-          Friends{friends.length ? ` (${friends.length})` : ""}
-        </Text>
-
-        <View style={{ width: 22 }} />
-      </View>
+      {!embedded ? (
+        <View style={styles.topBar}>
+          <TouchableOpacity onPress={() => nav.goBack()} hitSlop={8}>
+            <ChevronLeft size={22} color={colors.textPrimary} />
+          </TouchableOpacity>
+          <Text style={[styles.topBarTitle, { color: colors.textPrimary }]}>Friends{friends.length ? ` (${friends.length})` : ""}</Text>
+          <View style={{ width: 22 }} />
+        </View>
+      ) : (
+        <View style={[styles.searchBox, { backgroundColor: colors.surface }]}>
+          <Search size={16} color={colors.textMuted} />
+          <TextInput value={query} onChangeText={setQuery} placeholder="Search friends" placeholderTextColor={colors.textMuted} style={[styles.searchInput, { color: colors.textPrimary }]} />
+        </View>
+      )}
 
       {loading ? (
         <ActivityIndicator
@@ -70,11 +81,11 @@ export default function FriendsScreen({ navigation }: any) {
             <TouchableOpacity
               activeOpacity={0.85}
               onPress={() =>
-                navigation.navigate("ConnectionProfile", { id: item.id })
+                nav.navigate("ConnectionProfile", { id: item.id })
               }
               style={[styles.row, { borderBottomColor: colors.divider }]}
             >
-              {item.photo ? (
+              {!item.photo?.includes("default") ? (
                 <Image
                   cachePolicy="memory-disk"
                   source={{ uri: item.photo }}
@@ -104,7 +115,7 @@ export default function FriendsScreen({ navigation }: any) {
               <TouchableOpacity
                 hitSlop={10}
                 onPress={() =>
-                  navigation.navigate("UserChat", {
+                  nav.navigate("UserChat", {
                     userId: item.id,
                     name: item.fullName,
                   })
@@ -122,6 +133,8 @@ export default function FriendsScreen({ navigation }: any) {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
+  searchBox: { flexDirection: "row", alignItems: "center", gap: 8, marginHorizontal: 16, marginTop: 12, borderRadius: 22, paddingHorizontal: 14, height: 42 },
+  searchInput: { flex: 1, fontSize: 14, padding: 0 },
   topBar: {
     flexDirection: "row",
     alignItems: "center",

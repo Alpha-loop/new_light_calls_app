@@ -13,6 +13,7 @@ import {
 } from "../utils/friendRequest";
 
 import { useAuthStore } from "@/store/authStore";
+import { useGlobalRefresh } from "@/store/refreshStore";
 import { useChurchStore } from "@/store/churchStore";
 
 export type Friend = {
@@ -74,6 +75,8 @@ export default function useFriends() {
       load();
     }, [load])
   );
+
+  useGlobalRefresh(load);
 
   const refresh = useCallback(() => {
     setRefreshing(true);

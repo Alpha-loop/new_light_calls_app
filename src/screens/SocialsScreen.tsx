@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
+import FriendsScreen from "@/screens/FriendsScreen";
+import FriendRequestsTab from "@/modules/social/components/FriendRequestsTab";
 
 import {
   AccessibilityInfo,
@@ -31,7 +33,7 @@ import { useTheme } from "@/theme/ThemeContext";
 
 const clean = (v?: string) => {
   const t = v?.trim();
-  return !t || t.toLowerCase() === "null" ? "" : t;
+  return !t || t.toLowerCase() === "null" || t.includes("default") ? "" : t;
 };
 
 function Avatar({
@@ -120,7 +122,7 @@ function StatusBanner({
   );
 }
 
-export default function ModernSocialsScreen() {
+export function DiscoverTab() {
   const { colors } = useTheme();
 
   const {
@@ -242,7 +244,7 @@ export default function ModernSocialsScreen() {
                 { color: colors.textPrimary },
               ]}
             >
-              Church Family
+              Discover members
             </Text>
             <TouchableOpacity
               hitSlop={12}
@@ -296,6 +298,7 @@ export default function ModernSocialsScreen() {
           return (
             <View style={styles.row}>
               <Avatar
+                
                 photo={item.photo}
                 name={item.fullName || ""}
               />
@@ -454,4 +457,55 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   bannerText: { flex: 1, fontSize: 13, fontWeight: "600" },
+});
+
+
+const TABS = [
+  { key: "discover", label: "Discover" },
+  { key: "friends", label: "My Friends" },
+  { key: "requests", label: "Requests" },
+] as const;
+
+export default function ModernSocialsScreen() {
+  const { colors } = useTheme();
+  const [activeTab, setActiveTab] = useState<(typeof TABS)[number]["key"]>("discover");
+  const [requestCount, setRequestCount] = useState(0);
+
+  return (
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
+      <View style={[hubStyles.tabs, { borderBottomColor: colors.divider }]} accessibilityRole="tablist">
+        {TABS.map(tab => {
+          const active = activeTab === tab.key;
+          return (
+            <TouchableOpacity
+              key={tab.key}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: active }}
+              onPress={() => setActiveTab(tab.key)}
+              style={[hubStyles.tab, active && { borderBottomColor: colors.primary, borderBottomWidth: 2 }]}
+            >
+              <Text style={[hubStyles.tabText, { color: active ? colors.primary : colors.textMuted }]}>
+                {tab.label}{tab.key === "requests" && requestCount > 0 ? ` (${requestCount})` : ""}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+      <View style={{ flex: 1, display: activeTab === "discover" ? "flex" : "none" }}>
+        <DiscoverTab />
+      </View>
+      <View style={{ flex: 1, display: activeTab === "friends" ? "flex" : "none" }}>
+        <FriendsScreen embedded />
+      </View>
+      <View style={{ flex: 1, display: activeTab === "requests" ? "flex" : "none" }}>
+        <FriendRequestsTab onCountChange={setRequestCount} />
+      </View>
+    </View>
+  );
+}
+
+const hubStyles = StyleSheet.create({
+  tabs: { flexDirection: "row", borderBottomWidth: 1, paddingHorizontal: 12 },
+  tab: { flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 14, borderBottomWidth: 2, borderBottomColor: "transparent" },
+  tabText: { fontSize: 13, fontWeight: "700" },
 });

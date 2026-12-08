@@ -40,6 +40,11 @@ export default function ModernMessagesScreen({
     refresh,
   } = useMessages();
 
+  console.log(
+    "MESSAGES:",
+    messages
+  );
+
   const currentUserId =
     useAuthStore(
       state => state.user?.userId
@@ -72,13 +77,30 @@ export default function ModernMessagesScreen({
     setRefreshing(false);
   };
 
-  const getOtherUser = (
-    item: any
-  ) =>
-    item?.sender?.id ===
-    currentUserId
-      ? item?.reciever
-      : item?.sender;
+  const getOtherUser = (item: any, currentUserId: string) => {
+    const sender = item?.sender;
+    const receiver = item?.reciever;
+
+    if (sender?.userId === currentUserId) {
+      return receiver;
+    }
+
+    if (receiver?.userId === currentUserId) {
+      return sender;
+    }
+
+    return null;
+  };
+
+  const getUserName = (user: any) => {
+    const firstName = user?.person?.firstName || "";
+    const lastName = user?.person?.lastName || "";
+
+    return `${firstName} ${lastName}`.trim() || "Member";
+  };
+
+  const getUserPhoto = (user: any) =>
+    user?.person?.photo || null;
 
   const filtered = useMemo(
     () =>
@@ -309,6 +331,12 @@ export default function ModernMessagesScreen({
                 getOtherUser(
                   item
                 );
+
+              console.log("CHAT RECIPIENT:", {
+                currentUserId,
+                otherUser,
+                recipientId: otherUser?.id,
+              });
 
               return (
                 <TouchableOpacity

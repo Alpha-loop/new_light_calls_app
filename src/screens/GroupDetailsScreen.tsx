@@ -29,6 +29,7 @@ import { clean, isMyGroup, scheduleText } from "@/modules/groups/utils";
 import { stripHtml } from "@/utils/stripHtml";
 
 import { useTheme } from "@/theme/ThemeContext";
+import { useAuthStore } from "@/store/authStore";
 
 // The group endpoint names people a few different ways depending on
 // which list they come from, so read whichever is there.
@@ -38,11 +39,9 @@ const personName = (person: any): string => {
     .filter(Boolean)
     .join(" ");
 
+
   return (
     joined ||
-    clean(person?.fullName) ||
-    clean(person?.name) ||
-    clean(person?.displayName) ||
     ""
   );
 };
@@ -57,6 +56,8 @@ const PersonRow = ({
   colors: any;
 }) => {
   const name = personName(person) || "Member";
+
+  console.log('joined 2', name)
 
   const photo = clean(person?.photo);
 
@@ -148,6 +149,7 @@ const MembersSection = ({
 
 export default function GroupDetailsScreen({ route }: any) {
   const { colors } = useTheme();
+  const personId = useAuthStore(s => s.user?.personId);
 
   const { group, loading, error, reload } = useGroupDetail(route.params?.id);
 
@@ -190,7 +192,9 @@ export default function GroupDetailsScreen({ route }: any) {
   const people = group.peopleInGroups ?? [];
   const managers = group.groupManagers ?? [];
   const events = group.groupEvents ?? [];
-  const mine = isMyGroup(group);
+  const mine = isMyGroup(group, personId);
+
+  console.log("managers", managers)
 
   const links = [
     { label: "WhatsApp", url: clean(group.whatsAppUrl), Icon: MessageCircle },
@@ -281,7 +285,7 @@ export default function GroupDetailsScreen({ route }: any) {
             <SectionHeading title="Leaders" />
             <View style={{ gap: 10 }}>
               {managers.map(m => (
-                <PersonRow key={m.id} person={m.person} colors={colors} />
+                <PersonRow key={m.id} person={m} colors={colors} />
               ))}
             </View>
           </View>

@@ -2,41 +2,72 @@ import { useGlobalRefresh } from "@/store/refreshStore";
 import { useCallback, useEffect, useState } from "react";
 
 import { useChurchStore } from "@/store/churchStore";
-
 import { useAuthStore } from "@/store/authStore";
 
-import useProfile from "@/modules/profile/hooks/useProfile";
-
-import { parseMyGroupNames } from "../utils";
-
-import { getAllGroups } from "../services/group.service";
-
-import { Group } from "../types/group.types";
+import { getAllGroups, getMyGroups } from "../services/group.service";
+import { Group, GroupDetail } from "../types/group.types";
 
 export default function useGroups() {
   const tenantId = useChurchStore(s => s.tenantId);
   const personId = useAuthStore(s => s.user?.personId);
-  const { profile } = useProfile();
-  const myNames = parseMyGroupNames(profile?.churchGroup);
 
   const [groups, setGroups] = useState<Group[]>([]);
+  const [myGroups, setMyGroups] = useState<GroupDetail[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState("");
+  const [allGroupsError, setAllGroupsError] = useState("");
+  const [myGroupsError, setMyGroupsError] = useState("");
+
+  console.log("groups", groups);
+  console.log("myGroups", myGroups);
 
   const load = useCallback(
     async (isRefresh = false) => {
-      if (!tenantId) return;
+      if (!tenantId) {
+        setLoading(false);
+        return;
+      }
+
+      if (!personId) {
+        setMyGroups([]);
+        setMyGroupsError("Unable to identify the logged-in member.");
+      }
+
+      if (isRefresh) setRefreshing(true);
+      else setLoading(true);
+
+      setAllGroupsError("");
+      if (personId) setMyGroupsError("");
+
       try {
-        isRefresh ? setRefreshing(true) : setLoading(true);
-        setError("");
-        setGroups(await getAllGroups(tenantId, 1, 100, personId));
-      } catch (e: any) {
-        setError(
-          e?.response?.data?.message ||
-            e?.message ||
-            "Couldn't load groups."
-        );
+        const requests = [
+          getAllGroups(tenantId, 1, 100),
+          personId
+            ? getMyGroups(tenantId, personId)
+            : Promise.resolve([] as GroupDetail[]),
+        ] as const;
+
+        const [allResult, mineResult] = await Promise.allSettled(requests);
+
+        if (allResult.status === "fulfilled") {
+          setGroups(allResult.value);
+        } else {
+          setAllGroupsError(
+            (allResult.reason as any)?.response?.data?.message ||
+              (allResult.reason as any)?.message ||
+              "Couldn't load groups."
+          );
+        }
+
+        if (mineResult.status === "fulfilled") {
+          setMyGroups(mineResult.value);
+        } else {
+          setMyGroupsError(
+            (mineResult.reason as any)?.response?.data?.message ||
+              (mineResult.reason as any)?.message ||
+              "Couldn't load your groups."
+          );
+        }
       } finally {
         setLoading(false);
         setRefreshing(false);
@@ -49,20 +80,18 @@ export default function useGroups() {
     load();
   }, [load]);
 
-  const bump = useGlobalRefresh(() => {
-    load();
+  useGlobalRefresh(() => {
+    load(true);
   });
 
   return {
-    myNames,
     groups,
+    myGroups,
     loading,
     refreshing,
-    error,
+    allGroupsError,
+    myGroupsError,
     reload: () => load(),
-    onRefresh: () => {
-      bump();
-      load(true);
-    },
+    onRefresh: () => load(true),
   };
 }

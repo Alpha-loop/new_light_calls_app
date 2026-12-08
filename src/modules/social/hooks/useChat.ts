@@ -78,11 +78,14 @@ export default function useChat(
         setMessages(
           response || []
         );
-      } catch (
-        error
-      ) {
-        console.log(error);
-      } finally {
+      } catch (error: any) {
+  console.log("CHAT REQUEST ERROR:", {
+    status: error?.response?.status,
+    response: error?.response?.data,
+    url: error?.config?.url,
+    params: error?.config?.params,
+  });
+} finally {
         setLoading(false);
       }
     };

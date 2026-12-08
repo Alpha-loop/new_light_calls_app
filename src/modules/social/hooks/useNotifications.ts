@@ -1,207 +1,73 @@
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useGlobalRefresh } from "@/store/refreshStore";
-import { useEffect, useState } from "react";
-
 import { useChurchStore } from "@/store/churchStore";
-
 import { toList, withRequester } from "../utils/friendRequest";
-
-import {
-  getMeetupUsers,
-  getPendingRequests,
-  approveRequest,
-  declineRequest,
-} from "../services/social.service";
-
+import { getMeetupUsers, getPendingRequests, approveRequest, declineRequest } from "../services/social.service";
 import { useAuthStore } from "@/store/authStore";
-
 import useRequireAuth from "@/modules/auth/hooks/useRequireAuth";
 
 export default function useNotifications() {
-  const user =
-    useAuthStore(
-      state => state.user
-    );
+  const userId = useAuthStore(state => state.user?.userId);
+  const token = useAuthStore(state => state.accessToken);
+  const tenantId = useChurchStore(state => state.tenantId);
+  const { requireAuth } = useRequireAuth();
+  const [requests, setRequests] = useState<any[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const loadingRef = useRef(false);
 
-  const token =
-    useAuthStore(
-      state => state.accessToken
-    );
-
-  const tenantId =
-    useChurchStore(
-      state => state.tenantId
-    );
-
-  const { requireAuth } =
-    useRequireAuth();
-
-  const [
-    requests,
-    setRequests,
-  ] = useState<any[]>([]);
-
-  const [
-    loading,
-    setLoading,
-  ] = useState(false);
-
-  const loadRequests =
-    async () => {
-      if (
-        !user?.userId ||
-        !token
-      ) {
-        return;
-      }
-
-      try {
-        setLoading(true);
-
-        const response =
-          await getPendingRequests(
-            user.userId,
-            token
-          );
-
-        const list = toList(response);
-
-        if (__DEV__) {
-          console.log(
-            "PENDING SAMPLE:",
-            JSON.stringify(list[0])?.slice(0, 400)
-          );
+  const loadRequests = useCallback(async (isRefresh = false) => {
+    if (!userId || !token || loadingRef.current) return;
+    loadingRef.current = true;
+    setLoading(true);
+    if (isRefresh) setRefreshing(true);
+    setError(null);
+    try {
+      const response = await getPendingRequests(userId, token);
+      const list = toList(response);
+      let members = new Map<string, any>();
+      if (list.length && tenantId) {
+        try {
+          const all = await getMeetupUsers(tenantId, userId, token);
+          members = new Map((all || []).map((member: any) => [member.id, member]));
+        } catch (e) {
+          console.log("Couldn't load member names for requests:", e);
         }
-
-        let members = new Map<string, any>();
-
-        if (list.length && tenantId) {
-          try {
-            const all = await getMeetupUsers(
-              tenantId,
-              user.userId,
-              token
-            );
-            members = new Map(
-              (all || []).map((m: any) => [m.id, m])
-            );
-          } catch (e) {
-            console.log("Couldn't load member names for requests:", e);
-          }
-        }
-
-        setRequests(
-          withRequester(list, members)
-        );
-      } catch (
-        error
-      ) {
-        console.log(
-          error
-        );
-      } finally {
-        setLoading(false);
       }
-    };
+      setRequests(withRequester(list, members));
+    } catch (e: any) {
+      console.log("FRIEND REQUESTS ERROR:", e);
+      setError(e?.response?.data?.message || e?.message || "Couldn't load friend requests.");
+    } finally {
+      loadingRef.current = false;
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }, [userId, token, tenantId]);
 
-  useEffect(() => {
-    loadRequests();
-  }, []);
+  useEffect(() => { loadRequests(); }, [loadRequests]);
+  const bumpGlobalRefresh = useGlobalRefresh(() => { loadRequests(true); });
 
-  useGlobalRefresh(() => {
-    loadRequests();
-  });
+  const updateRequest = useCallback(async (request: any, action: "approve" | "decline") => {
+    if (!userId || !token) return;
+    const requestId = request?.friendRequesterID;
+    const previous = requests;
+    setRequests(current => current.filter(item => item.friendRequesterID !== requestId));
+    try {
+      const payload = { FriendRequesterID: requestId, FriendApproverID: userId };
+      if (action === "approve") await approveRequest(payload, token);
+      else await declineRequest(payload, token);
+      if (action === "approve") bumpGlobalRefresh();
+    } catch (e) {
+      setRequests(previous);
+      console.log(`FRIEND REQUEST ${action.toUpperCase()} ERROR:`, e);
+      setError(`Couldn't ${action === "approve" ? "accept" : "decline"} this request. Please try again.`);
+    }
+  }, [userId, token, requests, bumpGlobalRefresh]);
 
-  // A guest never actually sees a request card to tap in the
-  // first place — loadRequests() above already returns an empty
-  // list for them. These guards are here for defensive
-  // completeness (e.g. if this ever gets called some other way),
-  // not because a guest can realistically trigger them today.
-  const doApprove =
-    async (
-      request: any
-    ) => {
-      try {
-        await approveRequest(
-          {
-            FriendRequesterID:
-              request.friendRequesterID,
+  const approve = (request: any) => requireAuth(() => updateRequest(request, "approve"), { message: "Sign in to accept friend requests." });
+  const decline = (request: any) => requireAuth(() => updateRequest(request, "decline"), { message: "Sign in to manage friend requests." });
 
-            FriendApproverID:
-              user?.userId,
-          },
-          token!
-        );
-
-        loadRequests();
-      } catch (
-        error
-      ) {
-        console.log(
-          error
-        );
-      }
-    };
-
-  const doDecline =
-    async (
-      request: any
-    ) => {
-      try {
-        await declineRequest(
-          {
-            FriendRequesterID:
-              request.friendRequesterID,
-
-            FriendApproverID:
-              user?.userId,
-          },
-          token!
-        );
-
-        loadRequests();
-      } catch (
-        error
-      ) {
-        console.log(
-          error
-        );
-      }
-    };
-
-  const approve = (
-    request: any
-  ) =>
-    requireAuth(
-      () => doApprove(request),
-      {
-        message:
-          "Sign in to accept friend requests.",
-      }
-    );
-
-  const decline = (
-    request: any
-  ) =>
-    requireAuth(
-      () => doDecline(request),
-      {
-        message:
-          "Sign in to manage friend requests.",
-      }
-    );
-
-    
-
-  return {
-    loading,
-
-    requests,
-
-    approve,
-
-    decline,
-
-    refresh:
-      loadRequests,
-  };
+  return { loading, refreshing, requests, approve, decline, refresh: () => loadRequests(true), error };
 }

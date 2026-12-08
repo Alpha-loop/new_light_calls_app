@@ -16,7 +16,7 @@ export const getAllGroups = async (
   pageSize = 50,
   personId?: string
 ): Promise<Group[]> => {
-  const res = await api.get("/portal/PortalEvents/AllGroups", {
+  const res = await api.get("/portal/groups/AllGroups", {
     params: personId
       ? { tenantId, page, pageSize, personId }
       : { tenantId, page, pageSize },
@@ -33,7 +33,7 @@ export const getGroupById = async (
   tenantId: string,
   id: string
 ): Promise<GroupDetail> => {
-  const res = await api.get(`/portal/PortalEvents/${id}/group`, {
+  const res = await api.get(`/portal/groups/${id}/group`, {
     params: { tenantId },
   });
 
@@ -43,6 +43,34 @@ export const getGroupById = async (
 
   return res.data.object;
 };
+
+
+export const getMyGroups = async (
+  tenantId: string,
+  personId: string
+): Promise<GroupDetail[]> => {
+  const res = await api.get(
+    `/portal/groups/person/${personId}/groups`,
+    {
+      params: { tenantId },
+    }
+  );
+
+  if (res.data?.status === false) {
+    throw new Error(
+      res.data?.message || "Unable to load your groups"
+    );
+  }
+
+  const groups = res.data?.object;
+
+  if (!Array.isArray(groups)) {
+    throw new Error("Invalid groups response from server");
+  }
+
+  return groups;
+};
+
 
 export const requestToJoinGroup = async (payload: {
   groupId: string;

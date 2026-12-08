@@ -17,6 +17,7 @@ import {
 } from "lucide-react-native";
 
 import { formatDevotionalDate } from "../screenUtils/formatDevotionalDate";
+import moment from "moment";
 
 import { useTheme } from "@/theme/ThemeContext";
 
@@ -55,11 +56,22 @@ const getPosterName = (
   );
 };
 
+
+
 const getInitial = (
   name?: string
 ) =>
   name?.trim()?.[0]?.toUpperCase() ||
   "?";
+
+const formatPostTime = (date?: string) => {
+  if (!date) return "";
+
+  const parsed = moment(date, moment.ISO_8601, true);
+  return parsed.isValid()
+    ? parsed.fromNow()
+    : formatDevotionalDate(date);
+};
 
 export default function CommunityFeedCard({
   item,
@@ -76,7 +88,11 @@ export default function CommunityFeedCard({
       item,
       churchName
     );
-
+  console.log(
+    "POSTER NAME:",
+    posterName,
+    
+  );
   const posterPhoto =
     item?.posterDetails
       ?.person?.photo;
@@ -92,7 +108,7 @@ export default function CommunityFeedCard({
       ]}
     >
       <View style={styles.header}>
-        {posterPhoto ? (
+        {posterPhoto && !posterPhoto.includes("default") ? (
           <Image
               cachePolicy="memory-disk"
             source={{
@@ -162,9 +178,9 @@ export default function CommunityFeedCard({
                 { color: colors.textMuted },
               ]}
             >
-              {formatDevotionalDate(
+              {item.date ? formatPostTime(
                 item.date
-              )}
+              ) : 'Now'}
             </Text>
           </View>
         </View>

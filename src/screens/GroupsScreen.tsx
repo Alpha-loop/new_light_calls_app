@@ -32,31 +32,42 @@ import { useTheme } from "@/theme/ThemeContext";
 export default function GroupsScreen({ navigation, route }: any) {
   const { colors } = useTheme();
 
-  const { groups, myNames, loading, refreshing, error, reload, onRefresh } =
-    useGroups();
+  const {
+    groups,
+    myGroups,
+    loading,
+    refreshing,
+    allGroupsError,
+    myGroupsError,
+    reload,
+    onRefresh,
+  } = useGroups();
 
   const [query, setQuery] = useState("");
   const [mineOnly, setMineOnly] = useState(route?.params?.filter === "mine");
   const [type, setType] = useState("All");
+  const error = mineOnly ? myGroupsError : allGroupsError;
 
   const types = useMemo(() => {
     const set = new Set<string>();
-    groups.forEach(g => {
+    const source = mineOnly ? myGroups : groups;
+    source.forEach(g => {
       const t = clean(g.groupTypeName);
       if (t) set.add(t);
     });
     return ["All", ...Array.from(set).sort()];
-  }, [groups]);
+  }, [groups, myGroups, mineOnly]);
+
 
   const list = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return groups
-      .filter(g => (mineOnly ? isMyGroup(g, myNames) : true))
+    const source = mineOnly ? myGroups : groups;
+    return source
       .filter(g => (type === "All" ? true : clean(g.groupTypeName) === type))
       .filter(g =>
         q ? `${g.name} ${clean(g.description)}`.toLowerCase().includes(q) : true
       );
-  }, [groups, query, mineOnly, type, myNames]);
+  }, [groups, myGroups, query, mineOnly, type]);
 
   const Chip = ({
     label,

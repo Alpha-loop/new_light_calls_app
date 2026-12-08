@@ -18,8 +18,6 @@ import {
   Bell,
 } from "lucide-react-native";
 
-import useNotifications from "@/modules/social/hooks/useNotifications";
-
 import useAnnouncements from "@/modules/social/hooks/useAnnouncements";
 
 import {
@@ -42,13 +40,6 @@ export default function ModernNotificationsScreen({
 }: any) {
   const { colors } = useTheme();
 
-  const {
-    loading: requestsLoading,
-    requests,
-    approve,
-    decline,
-    refresh: refreshRequests,
-  } = useNotifications();
 
   const {
     loading: feedLoading,
@@ -64,16 +55,9 @@ export default function ModernNotificationsScreen({
   const isRead = (item: any) =>
     readKeys.includes(notificationKey(item));
 
-  const loading =
-    requestsLoading &&
-    feedLoading;
+  const loading = feedLoading;
 
-  const onRefresh = async () => {
-    await Promise.all([
-      refreshRequests(),
-      refreshFeed(),
-    ]);
-  };
+  const onRefresh = () => refreshFeed();
 
   return (
     <View
@@ -136,152 +120,6 @@ export default function ModernNotificationsScreen({
             />
           }
         >
-          {requests.length >
-          0 ? (
-            <>
-              <Text
-                style={[
-                  styles.sectionTitle,
-                  { color: colors.textPrimary },
-                ]}
-              >
-                New Requests
-              </Text>
-
-              {requests.map(
-                (
-                  item: any,
-                  index: number
-                ) => (
-                  <View
-                    key={
-                      item.friendRequesterID ??
-                      index
-                    }
-                    style={[
-                      styles.requestCard,
-                      { backgroundColor: colors.surface },
-                    ]}
-                  >
-                    <TouchableOpacity
-                      activeOpacity={0.85}
-                      onPress={() =>
-                        navigation.navigate(
-                          "ConnectionProfile",
-                          {
-                            id: item
-                              ?.friendRequester
-                              ?.id,
-                          }
-                        )
-                      }
-                      style={
-                        styles.requestHeader
-                      }
-                    >
-                      {item
-                        ?.friendRequester
-                        ?.pictureUrl ? (
-                        <Image
-              cachePolicy="memory-disk"
-                          source={{
-                            uri: item
-                              .friendRequester
-                              .pictureUrl,
-                          }}
-                          style={
-                            styles.avatar
-                          }
-                        />
-                      ) : (
-                        <View
-                          style={[
-                            styles.avatar,
-                            styles.avatarPlaceholder,
-                            { backgroundColor: colors.primary },
-                          ]}
-                        >
-                          <Text
-                            style={
-                              styles.avatarText
-                            }
-                          >
-                            {getInitial(
-                              item
-                                ?.friendRequester
-                                ?.name
-                            )}
-                          </Text>
-                        </View>
-                      )}
-
-                      <Text
-                        style={[
-                          styles.requestName,
-                          { color: colors.textPrimary },
-                        ]}
-                      >
-                        {item
-                          ?.friendRequester
-                          ?.name ||
-                          "Member"}
-                      </Text>
-                    </TouchableOpacity>
-
-                    <View
-                      style={
-                        styles.requestActions
-                      }
-                    >
-                      <TouchableOpacity
-                        activeOpacity={0.85}
-                        onPress={() =>
-                          decline(
-                            item
-                          )
-                        }
-                        style={[
-                          styles.declineButton,
-                          { backgroundColor: colors.surfaceAlt },
-                        ]}
-                      >
-                        <Text
-                          style={[
-                            styles.declineText,
-                            { color: colors.textSecondary },
-                          ]}
-                        >
-                          Decline
-                        </Text>
-                      </TouchableOpacity>
-
-                      <TouchableOpacity
-                        activeOpacity={0.85}
-                        onPress={() =>
-                          approve(
-                            item
-                          )
-                        }
-                        style={[
-                          styles.acceptButton,
-                          { backgroundColor: colors.primary },
-                        ]}
-                      >
-                        <Text
-                          style={
-                            styles.acceptText
-                          }
-                        >
-                          Accept
-                        </Text>
-                      </TouchableOpacity>
-                    </View>
-                  </View>
-                )
-              )}
-            </>
-          ) : null}
-
           {announcements.length >
           0 ? (
             announcements.map(

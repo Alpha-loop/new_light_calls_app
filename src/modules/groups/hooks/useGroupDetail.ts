@@ -13,6 +13,8 @@ export default function useGroupDetail(id?: string) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  console.log("groupDetail", group);
+
   const load = useCallback(async () => {
     if (!id || !tenantId) return;
     try {
