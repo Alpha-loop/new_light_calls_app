@@ -1,9 +1,5 @@
-import React from "react";
-
 import {
   ActivityIndicator,
-  FlatList,
-  Image,
   ScrollView,
   StyleSheet,
   Text,
@@ -11,508 +7,323 @@ import {
   View,
 } from "react-native";
 
-import AppHeader from "@/shared/AppHeader";
+import { Image } from "expo-image";
 
-import AppScreenLayout from "@/shared/AppScreenLayout";
+import {
+  Briefcase,
+  Check,
+  Clock,
+  Heart,
+  MapPin,
+  MessageCircle,
+  UserPlus,
+  Users,
+} from "lucide-react-native";
+
+import PageHeader from "@/components/PageHeader";
 
 import useConnectionProfile from "@/modules/social/hooks/useConnectionProfile";
 
-export default function ConnectionProfileScreen({
-  navigation,
-  route,
-}: any) {
-  const { userId } =
-    route.params;
+import { stripHtml } from "@/utils/stripHtml";
 
-    console.log(userId, "This is the route.params")
+import { useTheme } from "@/theme/ThemeContext";
+
+const InfoRow = ({
+  Icon,
+  label,
+  value,
+  colors,
+  last,
+}: {
+  Icon: any;
+  label: string;
+  value: string;
+  colors: any;
+  last?: boolean;
+}) => (
+  <View
+    style={[
+      styles.infoRow,
+      !last && {
+        borderBottomWidth: 1,
+        borderBottomColor: colors.divider,
+      },
+    ]}
+  >
+    <View
+      style={[styles.infoIcon, { backgroundColor: colors.primaryMuted }]}
+    >
+      <Icon size={16} color={colors.primary} />
+    </View>
+
+    <View style={{ flex: 1 }}>
+      <Text style={[styles.infoLabel, { color: colors.textMuted }]}>
+        {label}
+      </Text>
+      <Text style={[styles.infoValue, { color: colors.textPrimary }]}>
+        {value}
+      </Text>
+    </View>
+  </View>
+);
+
+export default function ConnectionProfileScreen({ navigation, route }: any) {
+  const { colors } = useTheme();
+
+  // Callers pass `id` (friends list, requests); older ones passed `userId`.
+  const params = route.params ?? {};
+  const userId: string | undefined = params.id ?? params.userId;
 
   const {
     loading,
     profile,
     posts,
     connectionState,
+    connecting,
     connect,
-  } =
-    useConnectionProfile(
-      userId
-    );
+    isMe,
+  } = useConnectionProfile(userId, {
+    name: params.name,
+    photo: params.photo,
+  });
 
-  if (loading) {
-    return (
-      <View
-        style={
-          styles.loader
-        }
-      >
-        <ActivityIndicator
-          size="large"
-        />
-      </View>
-    );
-  }
+  const name = profile?.name || "Church member";
+
+  const details = [
+    { Icon: Briefcase, label: "Occupation", value: profile?.occupation },
+    { Icon: Heart, label: "Marital status", value: profile?.maritalStatus },
+    { Icon: Users, label: "Church group", value: profile?.churchGroup },
+    { Icon: MapPin, label: "Location", value: profile?.address },
+  ].filter(d => d.value);
 
   return (
-    <>
-      <AppHeader
-        title="Profile"
-        onBackPress={() =>
-          navigation.goBack()
-        }
-      />
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
+      <PageHeader title="Profile" />
 
-      <AppScreenLayout>
-        <View
-          style={
-            styles.container
-          }
+      {loading ? (
+        <View style={styles.center}>
+          <ActivityIndicator size="large" color={colors.primary} />
+        </View>
+      ) : (
+        <ScrollView
+          contentContainerStyle={{ padding: 20, paddingBottom: 40 }}
+          showsVerticalScrollIndicator={false}
         >
-          {/* PROFILE HEADER */}
-
-          <View
-            style={
-              styles.centerContent
-            }
-          >
-            <Image
-              source={
-                profile?.pictureUrl
-                  ? {
-                      uri:
-                        profile.pictureUrl,
-                    }
-                  : require(
-                      "@/assets/img/avatar.png"
-                    )
-              }
-              style={
-                styles.avatar
-              }
-            />
-
-            <Text
-              style={
-                styles.name
-              }
-            >
-              {profile?.name ||
-                ""}
-            </Text>
-
-            <Text
-              style={
-                styles.bio
-              }
-            >
-              {profile?.about ||
-                ""}
-            </Text>
-          </View>
-
-          {/* INFO CARD */}
-
-          <View
-            style={
-              styles.infoCard
-            }
-          >
-            <View
-              style={
-                styles.row
-              }
-            >
-              <Text
-                style={
-                  styles.label
-                }
-              >
-                Occupation:
-              </Text>
-
-              <Text
-                style={
-                  styles.value
-                }
-              >
-                {profile?.occupation ||
-                  "-"}
-              </Text>
-            </View>
-
-            <View
-              style={
-                styles.row
-              }
-            >
-              <Text
-                style={
-                  styles.label
-                }
-              >
-                Marital
-                Status:
-              </Text>
-
-              <Text
-                style={
-                  styles.value
-                }
-              >
-                {profile
-                  ?.maritalStatus
-                  ?.name ||
-                  "-"}
-              </Text>
-            </View>
-
-            <View
-              style={
-                styles.row
-              }
-            >
-              <Text
-                style={
-                  styles.label
-                }
-              >
-                Ministry:
-              </Text>
-
-              <Text
-                style={
-                  styles.value
-                }
-              >
-                {profile?.ministry ||
-                  "-"}
-              </Text>
-            </View>
-          </View>
-
-          {/* ACTION BUTTONS */}
-
-          <View
-            style={
-              styles.actionRow
-            }
-          >
-            <TouchableOpacity
-              style={
-                styles.messageButton
-              }
-              onPress={() =>
-                navigation.navigate(
-                  "UserChat",
+          <View style={styles.hero}>
+            {profile?.photo && !/default-avatar/i.test(profile.photo) ? (
+              <Image
+                source={{ uri: profile.photo }}
+                cachePolicy="memory-disk"
+                style={[styles.avatar, { borderColor: colors.primary }]}
+              />
+            ) : (
+              <View
+                style={[
+                  styles.avatar,
+                  styles.avatarFallback,
                   {
-                    userId,
-
-                    name:
-                      profile?.name,
-                  }
-                )
-              }
-            >
-              <Text
-                style={
-                  styles.messageText
-                }
+                    backgroundColor: colors.primary,
+                    borderColor: colors.primary,
+                  },
+                ]}
               >
-                Send Message
+                <Text style={styles.avatarText}>
+                  {name.trim()[0]?.toUpperCase()}
+                </Text>
+              </View>
+            )}
+
+            <Text style={[styles.name, { color: colors.textPrimary }]}>
+              {name}
+            </Text>
+
+            {profile?.churchGroup ? (
+              <Text style={[styles.sub, { color: colors.textMuted }]}>
+                {profile.churchGroup}
               </Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[
-                styles.connectButton,
-
-                connectionState ===
-                "connected"
-                  ? {
-                      backgroundColor:
-                        "#06AF3F",
-                    }
-                  : connectionState ===
-                    "requested"
-                  ? {
-                      backgroundColor:
-                        "#586A5E",
-                    }
-                  : {
-                      backgroundColor:
-                        "#FFFFFF",
-
-                      borderWidth:
-                        1,
-
-                      borderColor:
-                        "#109655",
-                    },
-              ]}
-              disabled={
-                connectionState !==
-                "not_connected"
-              }
-              onPress={
-                connect
-              }
-            >
-              <Text
-                style={{
-                  color:
-                    connectionState ===
-                    "not_connected"
-                      ? "#109655"
-                      : "#FFFFFF",
-
-                  fontWeight:
-                    "700",
-                }}
-              >
-                {connectionState ===
-                "connected"
-                  ? "Connected"
-                  : connectionState ===
-                    "requested"
-                  ? "Requested"
-                  : "Connect"}
-              </Text>
-            </TouchableOpacity>
+            ) : null}
           </View>
 
-          {/* POSTS */}
+          {!isMe ? (
+            <View style={styles.actions}>
+              <TouchableOpacity
+                activeOpacity={0.85}
+                onPress={() =>
+                  navigation.navigate("UserChat", { userId, name })
+                }
+                style={[styles.btn, { backgroundColor: colors.primary }]}
+              >
+                <MessageCircle size={16} color="#FFFFFF" />
+                <Text style={styles.btnText}>Message</Text>
+              </TouchableOpacity>
 
-          <Text
-            style={
-              styles.postsHeader
-            }
-          >
-            Posts (
-            {
-              posts.length
-            }
-            )
+              {connectionState === "connected" ? (
+                <View
+                  style={[styles.btn, { backgroundColor: colors.primaryMuted }]}
+                >
+                  <Check size={16} color={colors.primary} />
+                  <Text style={[styles.btnText, { color: colors.primary }]}>
+                    Friends
+                  </Text>
+                </View>
+              ) : connectionState === "requested" ? (
+                <View
+                  style={[styles.btn, { backgroundColor: colors.surface }]}
+                >
+                  <Clock size={16} color={colors.textMuted} />
+                  <Text style={[styles.btnText, { color: colors.textMuted }]}>
+                    Requested
+                  </Text>
+                </View>
+              ) : (
+                <TouchableOpacity
+                  activeOpacity={0.85}
+                  disabled={connecting}
+                  onPress={connect}
+                  style={[
+                    styles.btn,
+                    {
+                      backgroundColor: colors.surface,
+                      borderWidth: 1.5,
+                      borderColor: colors.primary,
+                      opacity: connecting ? 0.7 : 1,
+                    },
+                  ]}
+                >
+                  <UserPlus size={16} color={colors.primary} />
+                  <Text style={[styles.btnText, { color: colors.primary }]}>
+                    {connecting ? "Sending..." : "Connect"}
+                  </Text>
+                </TouchableOpacity>
+              )}
+            </View>
+          ) : null}
+
+          {profile?.about ? (
+            <View style={[styles.card, { backgroundColor: colors.surface }]}>
+              <Text style={[styles.cardTitle, { color: colors.textPrimary }]}>
+                About
+              </Text>
+              <Text style={[styles.about, { color: colors.textSecondary }]}>
+                {stripHtml(profile.about)}
+              </Text>
+            </View>
+          ) : null}
+
+          {details.length ? (
+            <View style={[styles.card, { backgroundColor: colors.surface }]}>
+              {details.map((d, i) => (
+                <InfoRow
+                  key={d.label}
+                  Icon={d.Icon}
+                  label={d.label}
+                  value={d.value as string}
+                  colors={colors}
+                  last={i === details.length - 1}
+                />
+              ))}
+            </View>
+          ) : null}
+
+          <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
+            Posts{posts.length ? ` (${posts.length})` : ""}
           </Text>
 
-          <FlatList
-            scrollEnabled={
-              false
-            }
-            data={posts}
-            keyExtractor={(
-              item,
-              index
-            ) =>
-              item.postId ??
-              index.toString()
-            }
-            renderItem={({
-              item,
-            }) => (
-              <TouchableOpacity
-                style={
-                  styles.postCard
-                }
-              >
-                <Text
-                  style={
-                    styles.postAuthor
-                  }
+          {posts.length ? (
+            <View style={{ gap: 12 }}>
+              {posts.map((p: any, index: number) => (
+                <View
+                  key={p?.postId ?? p?.id ?? index}
+                  style={[styles.post, { backgroundColor: colors.surface }]}
                 >
-                  {item
-                    ?.poster
-                    ?.name ||
-                    profile?.name}
-                </Text>
+                  {p?.date ? (
+                    <Text style={[styles.postDate, { color: colors.textMuted }]}>
+                      {String(p.date)}
+                    </Text>
+                  ) : null}
 
-                <Text
-                  style={
-                    styles.postContent
-                  }
-                >
-                  {
-                    item.content
-                  }
-                </Text>
-              </TouchableOpacity>
-            )}
-            ListEmptyComponent={
-              <Text
-                style={
-                  styles.emptyText
-                }
-              >
-                No posts
-                available
-              </Text>
-            }
-          />
-        </View>
-      </AppScreenLayout>
-    </>
+                  <Text style={[styles.postBody, { color: colors.textPrimary }]}>
+                    {stripHtml(p?.content)}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          ) : (
+            <Text style={[styles.empty, { color: colors.textMuted }]}>
+              {isMe ? "You haven't posted yet." : `${name.split(" ")[0]} hasn't posted yet.`}
+            </Text>
+          )}
+        </ScrollView>
+      )}
+    </View>
   );
 }
 
-const styles =
-  StyleSheet.create({
-    container: {
-      padding: 15,
-    },
+const styles = StyleSheet.create({
+  center: { flex: 1, alignItems: "center", justifyContent: "center" },
 
-    loader: {
-      flex: 1,
+  hero: { alignItems: "center" },
 
-      justifyContent:
-        "center",
+  avatar: { width: 110, height: 110, borderRadius: 55, borderWidth: 3 },
 
-      alignItems:
-        "center",
-    },
+  avatarFallback: { alignItems: "center", justifyContent: "center" },
 
-    centerContent: {
-      alignItems:
-        "center",
-    },
+  avatarText: { color: "#FFFFFF", fontSize: 40, fontWeight: "700" },
 
-    avatar: {
-      width: 90,
+  name: { fontSize: 22, fontWeight: "800", marginTop: 14, textAlign: "center" },
 
-      height: 90,
+  sub: { fontSize: 13, marginTop: 4 },
 
-      borderRadius: 45,
-    },
+  actions: {
+    flexDirection: "row",
+    gap: 10,
+    marginTop: 20,
+  },
 
-    name: {
-      marginTop: 10,
+  btn: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    borderRadius: 24,
+    paddingVertical: 13,
+  },
 
-      fontSize: 18,
+  btnText: { color: "#FFFFFF", fontWeight: "700", fontSize: 14 },
 
-      fontWeight:
-        "700",
+  card: { borderRadius: 16, padding: 16, marginTop: 18 },
 
-      color:
-        "#0E5CBA",
-    },
+  cardTitle: { fontSize: 16, fontWeight: "800", marginBottom: 8 },
 
-    bio: {
-      marginTop: 5,
+  about: { fontSize: 14, lineHeight: 21 },
 
-      color:
-        "#555",
-      textAlign:
-        "center",
-    },
+  infoRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingVertical: 11,
+  },
 
-    infoCard: {
-      marginTop: 20,
+  infoIcon: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    alignItems: "center",
+    justifyContent: "center",
+  },
 
-      padding: 15,
+  infoLabel: { fontSize: 11, fontWeight: "700", letterSpacing: 0.4 },
 
-      borderRadius: 10,
+  infoValue: { fontSize: 14, fontWeight: "600", marginTop: 1 },
 
-      backgroundColor:
-        "#F8F8F8",
+  sectionTitle: { fontSize: 17, fontWeight: "800", marginTop: 26, marginBottom: 12 },
 
-      borderWidth: 1,
+  post: { borderRadius: 14, padding: 14 },
 
-      borderColor:
-        "#EFEFEF",
-    },
+  postDate: { fontSize: 11, marginBottom: 6 },
 
-    row: {
-      flexDirection:
-        "row",
+  postBody: { fontSize: 14, lineHeight: 20 },
 
-      marginBottom: 8,
-    },
-
-    label: {
-      fontWeight:
-        "700",
-
-      marginRight: 5,
-    },
-
-    value: {
-      flex: 1,
-    },
-
-    actionRow: {
-      flexDirection:
-        "row",
-
-      justifyContent:
-        "center",
-
-      marginTop: 20,
-
-      gap: 10,
-    },
-
-    messageButton: {
-      backgroundColor:
-        "#0871D1",
-
-      paddingHorizontal:
-        20,
-
-      paddingVertical: 12,
-
-      borderRadius: 25,
-    },
-
-    messageText: {
-      color:
-        "#FFF",
-
-      fontWeight:
-        "700",
-    },
-
-    connectButton: {
-      paddingHorizontal:
-        20,
-
-      paddingVertical: 12,
-
-      borderRadius: 25,
-    },
-
-    postsHeader: {
-      marginTop: 25,
-
-      marginBottom: 15,
-
-      fontSize: 16,
-
-      fontWeight:
-        "700",
-    },
-
-    postCard: {
-      paddingVertical: 15,
-
-      borderBottomWidth: 1,
-
-      borderBottomColor:
-        "#EFEFEF",
-    },
-
-    postAuthor: {
-      fontWeight:
-        "700",
-
-      marginBottom: 5,
-    },
-
-    postContent: {
-      color: "#333",
-    },
-
-    emptyText: {
-      textAlign:
-        "center",
-
-      marginTop: 20,
-
-      color: "#999",
-    },
-  });
+  empty: { textAlign: "center", marginTop: 12, fontSize: 14 },
+});

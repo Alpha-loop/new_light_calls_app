@@ -1,10 +1,14 @@
 import { HEADER_TOP_PADDING } from "@/theme/layout";
 
+import { useEffect, useState } from "react";
+
 import {
   ActivityIndicator,
   ScrollView,
   StyleSheet,
+  Switch,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
@@ -19,11 +23,15 @@ import {
   HandCoins,
   ChevronRight,
   LogOut,
+  BookOpen,
+  Shield,
 } from "lucide-react-native";
 
 import ProfileDetailsCard from "@/modules/profile/components/ProfileDetailsCard";
 
 import useProfile from "@/modules/profile/hooks/useProfile";
+
+import useProfileQuickEdit from "@/modules/profile/hooks/useProfileQuickEdit";
 
 import { useTheme } from "@/theme/ThemeContext";
 
@@ -36,7 +44,35 @@ export default function ModernProfileScreen({
     profile,
     loading,
     handleDeleteAccount,
+    refreshProfile,
   } = useProfile();
+
+  const { save, saving } = useProfileQuickEdit(
+    profile,
+    refreshProfile
+  );
+
+  // Privacy: saves as soon as it's flipped.
+  const [visible, setVisible] = useState(true);
+
+  // Bio: edited in place, saved with its own button.
+  const [bio, setBio] = useState("");
+
+  useEffect(() => {
+    setVisible(profile?.isProfileVisible ?? true);
+    setBio(profile?.about ?? "");
+  }, [profile?.isProfileVisible, profile?.about]);
+
+  const bioChanged =
+    bio.trim() !== (profile?.about ?? "").trim();
+
+  const toggleVisible = async (value: boolean) => {
+    setVisible(value);
+
+    const ok = await save({ isProfileVisible: value });
+
+    if (!ok) setVisible(!value);
+  };
 
   if (loading) {
     return (
@@ -198,6 +234,108 @@ export default function ModernProfileScreen({
             {profile.churchGroup}
           </Text>
         ) : null}
+
+        <View
+          style={[
+            styles.card,
+            { backgroundColor: colors.surface },
+          ]}
+        >
+          <View style={styles.cardHeader}>
+            <Shield size={16} color={colors.primary} />
+            <Text
+              style={[
+                styles.cardTitle,
+                { color: colors.textPrimary },
+              ]}
+            >
+              Privacy
+            </Text>
+          </View>
+
+          <View style={styles.toggleRow}>
+            <View style={{ flex: 1 }}>
+              <Text
+                style={[
+                  styles.toggleTitle,
+                  { color: colors.textPrimary },
+                ]}
+              >
+                Show in Directory
+              </Text>
+
+              <Text
+                style={[
+                  styles.toggleSubtitle,
+                  { color: colors.textMuted },
+                ]}
+              >
+                Allow verified fellow church members to find your
+                profile
+              </Text>
+            </View>
+
+            <Switch
+              value={visible}
+              onValueChange={toggleVisible}
+              disabled={saving || !profile}
+              trackColor={{ true: colors.primary }}
+            />
+          </View>
+        </View>
+
+        <View
+          style={[
+            styles.card,
+            { backgroundColor: colors.surface },
+          ]}
+        >
+          <View style={styles.cardHeader}>
+            <BookOpen size={16} color={colors.primary} />
+            <Text
+              style={[
+                styles.cardTitle,
+                { color: colors.textPrimary },
+              ]}
+            >
+              Bio
+            </Text>
+          </View>
+
+          <TextInput
+            value={bio}
+            onChangeText={setBio}
+            multiline
+            placeholder="Tell your church community a bit about yourself"
+            placeholderTextColor={colors.textMuted}
+            style={[
+              styles.bioInput,
+              {
+                backgroundColor: colors.background,
+                color: colors.textPrimary,
+              },
+            ]}
+          />
+
+          {bioChanged ? (
+            <TouchableOpacity
+              activeOpacity={0.85}
+              disabled={saving}
+              onPress={() => save({ about: bio.trim() })}
+              style={[
+                styles.bioSave,
+                {
+                  backgroundColor: colors.primary,
+                  opacity: saving ? 0.7 : 1,
+                },
+              ]}
+            >
+              <Text style={styles.bioSaveText}>
+                {saving ? "Saving..." : "Save Bio"}
+              </Text>
+            </TouchableOpacity>
+          ) : null}
+        </View>
 
         {profile ? (
           <ProfileDetailsCard profile={profile} />
@@ -450,6 +588,63 @@ const styles = StyleSheet.create({
     textAlign: "center",
 
     marginTop: 4,
+  },
+
+  card: {
+    borderRadius: 16,
+    padding: 16,
+    marginTop: 20,
+  },
+
+  cardHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginBottom: 12,
+  },
+
+  cardTitle: {
+    fontSize: 16,
+    fontWeight: "800",
+  },
+
+  toggleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+
+  toggleTitle: {
+    fontSize: 15,
+    fontWeight: "700",
+  },
+
+  toggleSubtitle: {
+    fontSize: 12,
+    marginTop: 2,
+    lineHeight: 17,
+  },
+
+  bioInput: {
+    minHeight: 90,
+    borderRadius: 12,
+    padding: 12,
+    fontSize: 14,
+    textAlignVertical: "top",
+  },
+
+  bioSave: {
+    alignSelf: "flex-end",
+    borderRadius: 20,
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+    marginTop: 10,
+  },
+
+  bioSaveText: {
+    color: "#FFFFFF",
+    fontWeight: "700",
+    fontSize: 13,
   },
 
   list: {

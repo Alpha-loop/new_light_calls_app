@@ -7,14 +7,16 @@ import {
 
 import {
   Play,
-  Headphones,
+  BookOpen,
+  LayoutGrid,
 } from "lucide-react-native";
 
 import { useTheme } from "@/theme/ThemeContext";
 
 export type MediaTab =
+  | "all"
   | "videos"
-  | "audios";
+  | "sermons";
 
 interface Props {
   active: MediaTab;
@@ -32,6 +34,52 @@ export default function MediaTypeToggle({
 
   return (
     <View style={styles.row}>
+      <TouchableOpacity
+        activeOpacity={0.85}
+        onPress={() =>
+          onChange("all")
+        }
+        style={[
+          styles.pill,
+          {
+            backgroundColor:
+              active === "all"
+                ? colors.primary
+                : colors.surface,
+            borderColor:
+              active === "all"
+                ? colors.primary
+                : colors.border,
+          },
+        ]}
+      >
+        <LayoutGrid
+          size={16}
+          color={
+            active === "all"
+              ? "#FFFFFF"
+              : colors.textSecondary
+          }
+        />
+
+        <Text
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.75}
+          style={[
+            styles.label,
+            {
+              color:
+                active === "all"
+                  ? "#FFFFFF"
+                  : colors.textSecondary,
+            },
+          ]}
+        >
+          All
+        </Text>
+      </TouchableOpacity>
+
       <TouchableOpacity
         activeOpacity={0.85}
         onPress={() =>
@@ -68,6 +116,9 @@ export default function MediaTypeToggle({
         />
 
         <Text
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.75}
           style={[
             styles.label,
             {
@@ -78,51 +129,54 @@ export default function MediaTypeToggle({
             },
           ]}
         >
-          Videos
+          YT Videos
         </Text>
       </TouchableOpacity>
 
       <TouchableOpacity
         activeOpacity={0.85}
         onPress={() =>
-          onChange("audios")
+          onChange("sermons")
         }
         style={[
           styles.pill,
           {
             backgroundColor:
-              active === "audios"
+              active === "sermons"
                 ? colors.primary
                 : colors.surface,
             borderColor:
-              active === "audios"
+              active === "sermons"
                 ? colors.primary
                 : colors.border,
           },
         ]}
       >
-        <Headphones
+        <BookOpen
           size={16}
 
           color={
-            active === "audios"
+            active === "sermons"
               ? "#FFFFFF"
               : colors.textSecondary
           }
         />
 
         <Text
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.75}
           style={[
             styles.label,
             {
               color:
-                active === "audios"
+                active === "sermons"
                   ? "#FFFFFF"
                   : colors.textSecondary,
             },
           ]}
         >
-          Audio
+          Sermons
         </Text>
       </TouchableOpacity>
     </View>
@@ -133,7 +187,7 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: "row",
 
-    gap: 10,
+    gap: 8,
   },
 
   pill: {
@@ -145,7 +199,7 @@ const styles = StyleSheet.create({
 
     justifyContent: "center",
 
-    gap: 8,
+    gap: 6,
 
     borderRadius: 14,
 

@@ -15,6 +15,11 @@ import { ChevronLeft, Clock } from "lucide-react-native";
 
 import useDevotionalLibrary from "@/modules/devotional/hooks/useDevotionalLibrary";
 
+import {
+  devotionalDateOf,
+  devotionalTiming,
+} from "@/modules/devotional/utils/devotionalToday";
+
 import { getDevotionalId } from "@/modules/devotional/utils/devotionalId";
 
 import { Devotional } from "@/modules/devotional/types/devotional.types";
@@ -36,11 +41,26 @@ export default function ModernDevotionalsScreen({
   } =
     useDevotionalLibrary();
 
+  // Today's reflection, what is scheduled for later, and the rest.
   const today: Devotional | undefined =
-    devotionals[0];
+    devotionals.find(
+      d => devotionalTiming(d) === "today"
+    );
+
+  const upcoming: Devotional[] = devotionals
+    .filter(d => devotionalTiming(d) === "upcoming")
+    .sort(
+      (a, b) =>
+        (devotionalDateOf(a)?.getTime() ?? 0) -
+        (devotionalDateOf(b)?.getTime() ?? 0)
+    );
 
   const previous: Devotional[] =
-    devotionals.slice(1);
+    devotionals.filter(
+      d =>
+        d !== today &&
+        devotionalTiming(d) !== "upcoming"
+    );
 
   const openDevotional = (
     devotion: Devotional
@@ -52,6 +72,95 @@ export default function ModernDevotionalsScreen({
       }
     );
   };
+
+  const renderRow = (devotion: Devotional) => (
+                <TouchableOpacity
+                  key={getDevotionalId(
+                    devotion
+                  )}
+                  activeOpacity={0.85}
+                  onPress={() =>
+                    openDevotional(
+                      devotion
+                    )
+                  }
+                  style={[
+                    styles.row,
+                    { borderBottomColor: colors.divider },
+                  ]}
+                >
+                  <View
+                    style={
+                      styles.rowBody
+                    }
+                  >
+                    <Text
+                      style={[
+                        styles.rowMeta,
+                        { color: colors.primary },
+                      ]}
+                    >
+                      {formatDevotionalDate(
+                        devotion.date,
+                        "MMM D"
+                      ).toUpperCase()}
+                      {devotion.bibleVerse
+                        ? `  •  ${devotion.bibleVerse}`
+                        : ""}
+                    </Text>
+
+                    <Text
+                      style={[
+                        styles.rowTitle,
+                        { color: colors.textPrimary },
+                      ]}
+                      numberOfLines={1}
+                    >
+                      {
+                        devotion.title
+                      }
+                    </Text>
+
+                    {estimateReadTime(
+                      devotion.content
+                    ) ? (
+                      <View
+                        style={
+                          styles.readRow
+                        }
+                      >
+                        <Clock
+                          size={12}
+                          color={colors.textMuted}
+                        />
+
+                        <Text
+                          style={[
+                            styles.readText,
+                            { color: colors.textMuted },
+                          ]}
+                        >
+                          {estimateReadTime(
+                            devotion.content
+                          )}
+                        </Text>
+                      </View>
+                    ) : null}
+                  </View>
+
+                  {devotion.mediaUrl ? (
+                    <Image
+              cachePolicy="memory-disk"
+                      source={{
+                        uri: devotion.mediaUrl,
+                      }}
+                      style={
+                        styles.rowThumb
+                      }
+                    />
+                  ) : null}
+                </TouchableOpacity>
+  );
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
@@ -222,6 +331,25 @@ export default function ModernDevotionalsScreen({
         </>
       ) : null}
 
+      {upcoming.length > 0 ? (
+        <>
+          <View style={styles.sectionHeader}>
+            <Text
+              style={[
+                styles.sectionTitle,
+                { color: colors.textPrimary },
+              ]}
+            >
+              Coming Up
+            </Text>
+          </View>
+
+          <View style={styles.list}>
+            {upcoming.map(renderRow)}
+          </View>
+        </>
+      ) : null}
+
       {previous.length > 0 ? (
         <>
           <View
@@ -242,102 +370,14 @@ export default function ModernDevotionalsScreen({
           <View
             style={styles.list}
           >
-            {previous.map(
-              devotion => (
-                <TouchableOpacity
-                  key={getDevotionalId(
-                    devotion
-                  )}
-                  activeOpacity={0.85}
-                  onPress={() =>
-                    openDevotional(
-                      devotion
-                    )
-                  }
-                  style={[
-                    styles.row,
-                    { borderBottomColor: colors.divider },
-                  ]}
-                >
-                  <View
-                    style={
-                      styles.rowBody
-                    }
-                  >
-                    <Text
-                      style={[
-                        styles.rowMeta,
-                        { color: colors.primary },
-                      ]}
-                    >
-                      {formatDevotionalDate(
-                        devotion.date,
-                        "MMM D"
-                      ).toUpperCase()}
-                      {devotion.bibleVerse
-                        ? `  •  ${devotion.bibleVerse}`
-                        : ""}
-                    </Text>
-
-                    <Text
-                      style={[
-                        styles.rowTitle,
-                        { color: colors.textPrimary },
-                      ]}
-                      numberOfLines={1}
-                    >
-                      {
-                        devotion.title
-                      }
-                    </Text>
-
-                    {estimateReadTime(
-                      devotion.content
-                    ) ? (
-                      <View
-                        style={
-                          styles.readRow
-                        }
-                      >
-                        <Clock
-                          size={12}
-                          color={colors.textMuted}
-                        />
-
-                        <Text
-                          style={[
-                            styles.readText,
-                            { color: colors.textMuted },
-                          ]}
-                        >
-                          {estimateReadTime(
-                            devotion.content
-                          )}
-                        </Text>
-                      </View>
-                    ) : null}
-                  </View>
-
-                  {devotion.mediaUrl ? (
-                    <Image
-              cachePolicy="memory-disk"
-                      source={{
-                        uri: devotion.mediaUrl,
-                      }}
-                      style={
-                        styles.rowThumb
-                      }
-                    />
-                  ) : null}
-                </TouchableOpacity>
-              )
-            )}
+            {previous.map(renderRow)}
           </View>
         </>
       ) : null}
 
       {!loading &&
       !today &&
+      upcoming.length === 0 &&
       previous.length ===
         0 ? (
         <Text

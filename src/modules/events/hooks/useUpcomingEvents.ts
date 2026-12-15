@@ -19,6 +19,8 @@ import {
 } from "../types/event.types";
 import { useChurchStore } from "@/store/churchStore";
 
+import { upcomingOnly } from "../utils/upcomingOnly";
+
 export default function useEvents() {
   const [
     events,
@@ -87,8 +89,10 @@ export default function useEvents() {
         }
 
         setEvents(
-          response?.object ??
-            []
+          upcomingOnly(
+            response?.object ??
+              []
+          )
         );
       } catch (
         error
@@ -127,8 +131,10 @@ export default function useEvents() {
           );
 
         setEvents(
-          response?.object ??
-            []
+          upcomingOnly(
+            response?.object ??
+              []
+          )
         );
       } catch (error) {
         console.log(

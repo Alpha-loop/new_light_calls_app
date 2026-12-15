@@ -417,6 +417,9 @@ export default function ModernRegisterScreen({
                 navigation.navigate(
                   "VerifyOtp",
                   {
+                    flow: "signup",
+                    email: email.trim(),
+                    password,
                     signupData:
                       response.object,
                   }

@@ -81,7 +81,7 @@ export default function FriendsScreen({ navigation, embedded = false }: any) {
             <TouchableOpacity
               activeOpacity={0.85}
               onPress={() =>
-                nav.navigate("ConnectionProfile", { id: item.id })
+                nav.navigate("ConnectionProfile", { id: item.id, name: item.fullName, photo: item.photo })
               }
               style={[styles.row, { borderBottomColor: colors.divider }]}
             >

@@ -57,11 +57,11 @@ const PRIMARY_ITEMS = [
     Icon: User,
   },
 
-  {
-    key: "Friends",
-    label: "Friends",
-    Icon: UserCheck,
-  },
+  // {
+  //   key: "Friends",
+  //   label: "Friends",
+  //   Icon: UserCheck,
+  // },
 
   {
     key: "Notifications",
@@ -89,6 +89,9 @@ const RESOURCE_ITEMS = [
     Icon: Users,
   },
 
+];
+
+const SUPPORT_ITEMS = [
   { 
     key: "ChurchOffice", 
     label: "Prayer, Care & Requests", 
@@ -100,7 +103,13 @@ const RESOURCE_ITEMS = [
     label: "About Us",
     Icon: Info,
   },
-];
+
+  {
+    key: "SupportFeedback",
+    label: "Support & Feedback",
+    Icon: BookOpen,
+  },
+]
 
 // Same "Modal needs its own SafeAreaProvider" fix as
 // AppSideDrawer.tsx in Classic — react-native-safe-area-context
@@ -323,6 +332,74 @@ export default function ModernMenuDrawer({
               }
             >
               {RESOURCE_ITEMS.map(
+                ({
+                  key,
+                  label,
+                  Icon,
+                }) => (
+                  <TouchableOpacity
+                    key={key}
+                    activeOpacity={0.8}
+                    onPress={() =>
+                      onNavigate(
+                        key
+                      )
+                    }
+                    style={
+                      styles.item
+                    }
+                  >
+                    <Icon
+                      size={19}
+                      color={
+                        colors.textSecondary
+                      }
+                    />
+
+                    <Text
+                      style={[
+                        styles.itemLabel,
+                        {
+                          color:
+                            colors.textPrimary,
+                        },
+                      ]}
+                    >
+                      {label}
+                    </Text>
+                  </TouchableOpacity>
+                )
+              )}
+            </View>
+
+            <View
+              style={[
+                styles.divider,
+                {
+                  backgroundColor:
+                    colors.divider,
+                },
+              ]}
+            />
+
+            <Text
+              style={[
+                styles.sectionLabel,
+                {
+                  color:
+                    colors.textMuted,
+                },
+              ]}
+            >
+              SUPPORT
+            </Text>
+
+            <View
+              style={
+                styles.section
+              }
+            >
+              {SUPPORT_ITEMS.map(
                 ({
                   key,
                   label,

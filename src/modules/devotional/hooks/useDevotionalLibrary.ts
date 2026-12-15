@@ -50,6 +50,13 @@ export default function useDevotionalLibrary() {
           response
         );
 
+        console.log(
+          "DEVOTIONAL LIBRARY DATES:",
+          JSON.stringify(
+            (response?.object || []).map((d: any) => d?.date)
+          )
+        );
+
         setDevotionals(
           response?.object || []
         );

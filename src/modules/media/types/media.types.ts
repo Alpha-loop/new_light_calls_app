@@ -63,3 +63,55 @@ export interface VideoMedia {
 export type MediaItem =
   | AudioMedia
   | VideoMedia;
+
+export interface SermonItem {
+  id: string;
+
+  title: string | null;
+
+  speakerId: string | null;
+
+  sermonDate: string | null;
+
+  seriesId: string | null;
+
+  isPublished: boolean;
+
+  mediaCount: number;
+
+  primaryMediaUrl?: string | null;
+
+  defaultMediaUrl?: string | null;
+
+  primaryMediaContentType?: string | null;
+
+  primaryMediaId?: string | null;
+}
+
+export type SermonMediaKind = "image" | "video" | "audio" | "file";
+
+export interface SermonMediaFile {
+  id: string;
+
+  url: string;
+
+  kind: SermonMediaKind;
+
+  title?: string;
+}
+
+export interface SermonDetail {
+  id: string;
+
+  title: string;
+
+  description: string;
+
+  scriptureReference: string;
+
+  sermonDate: string | null;
+
+  tags: string[];
+
+  media: SermonMediaFile[];
+}

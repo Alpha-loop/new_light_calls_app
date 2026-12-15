@@ -29,19 +29,27 @@ export default function ModernVerifyOtpScreen({
 }: any) {
   const {
     signupData,
+    flow = "signup",
+    email,
+    password,
   } = route.params ?? {};
+
+  const isReset = flow === "reset";
 
   const {
     inputs,
     otpArray,
     handleChange,
     handleVerify,
+    handleResend,
     loading,
     error,
     timer,
   } = useVerifyOtp(
     signupData,
-    navigation
+    navigation,
+    flow,
+    { email, password }
   );
 
   const { colors } = useTheme();
@@ -96,7 +104,9 @@ export default function ModernVerifyOtpScreen({
         </View>
 
         <Text style={styles.title}>
-          Verify Your Email
+          {isReset
+            ? "Reset Your Password"
+            : "Verify Your Email"}
         </Text>
 
         <Text
@@ -104,10 +114,9 @@ export default function ModernVerifyOtpScreen({
             styles.description
           }
         >
-          We've sent a 6-digit
-          code to your email
-          address. Please enter
-          it below to continue.
+          {isReset
+            ? `We've sent a 6-digit code to ${email}. Enter it below to set your new password.`
+            : "We've sent a 6-digit code to your email address. Please enter it below to continue."}
         </Text>
 
         <View
@@ -178,6 +187,8 @@ export default function ModernVerifyOtpScreen({
           >
             {loading
               ? "Verifying..."
+              : isReset
+              ? "Reset Password"
               : "Verify & Continue"}
           </Text>
         </TouchableOpacity>
@@ -196,22 +207,25 @@ export default function ModernVerifyOtpScreen({
             code?{" "}
           </Text>
 
-          <Text
-            style={
-              timer > 0
-                ? styles.resendTimer
-                : styles.resendLink
-            }
+          <TouchableOpacity
+            onPress={handleResend}
+            disabled={timer > 0 || loading}
+            hitSlop={10}
           >
-            {timer > 0
-              ? `Resend in 00:${timer
-                  .toString()
-                  .padStart(
-                    2,
-                    "0"
-                  )}`
-              : "Resend OTP"}
-          </Text>
+            <Text
+              style={
+                timer > 0
+                  ? styles.resendTimer
+                  : styles.resendLink
+              }
+            >
+              {timer > 0
+                ? `Resend in 00:${timer
+                    .toString()
+                    .padStart(2, "0")}`
+                : "Resend OTP"}
+            </Text>
+          </TouchableOpacity>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>

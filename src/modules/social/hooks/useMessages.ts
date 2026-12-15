@@ -7,7 +7,17 @@ import {
 
 import {
   getAllMessages,
+  getMeetupUsers,
 } from "../services/social.service";
+
+import { useChurchStore } from "@/store/churchStore";
+
+import { toList } from "../utils/friendRequest";
+
+import {
+  conversationNeedsMembers,
+  normalizeConversation,
+} from "../utils/chatShape";
 
 import {
   useAuthStore,
@@ -24,6 +34,10 @@ export default function useMessages() {
       state =>
         state.accessToken
     );
+
+  const tenantId = useChurchStore(
+    state => state.tenantId
+  );
 
   const [
     loading,
@@ -53,8 +67,47 @@ export default function useMessages() {
             token
           );
 
+        // See chatShape.ts: the server nests each person as
+        // { userId, person: { firstName, lastName, photo } }. This
+        // gives every conversation a usable `sender` (the other
+        // person) with a real id, name and photo, so the inbox shows
+        // who it's with and opening it passes a real user2Id.
+        const items = toList(response);
+
+        let members = new Map<string, any>();
+
+        if (
+          tenantId &&
+          conversationNeedsMembers(items, user.userId)
+        ) {
+          try {
+            const list = await getMeetupUsers(
+              tenantId,
+              user.userId,
+              token
+            );
+
+            members = new Map(
+              (list || []).map(
+                (m: any) => [m.id, m]
+              )
+            );
+          } catch (e) {
+            console.log(
+              "Couldn't load member names for messages:",
+              e
+            );
+          }
+        }
+
         setMessages(
-          response || []
+          items.map(item =>
+            normalizeConversation(
+              item,
+              user.userId,
+              members
+            )
+          )
         );
       } catch (
         error
@@ -79,7 +132,7 @@ export default function useMessages() {
 
     return () =>
       clearInterval(timer);
-  }, [user?.userId, token]);
+  }, [user?.userId, token, tenantId]);
 
   useGlobalRefresh(() => {
     loadMessages();

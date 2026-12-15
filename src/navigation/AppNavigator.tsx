@@ -56,6 +56,7 @@ import BankAccountsScreen from "@/shared/screens/BankAccounts";
 import OnlineGivingScreen from "@/shared/screens/OnlineGiving";
 import PledgesAndDonationsScreen from "@/shared/screens/Pledges";
 import ChurchOfficeScreen from "@/screens/ChurchOfficeScreen";
+import SermonDetailsScreen from "@/screens/SermonDetailsScreen";
 
 const Stack = createNativeStackNavigator();
 
@@ -338,6 +339,8 @@ export default function AppNavigator() {
               PledgesAndDonationsScreen
             }
           />
+
+          <Stack.Screen name="SermonDetails" component={SermonDetailsScreen} />
         </>
       )}
     </Stack.Navigator>

@@ -71,19 +71,42 @@ export const verifyOtp =
     return response.data;
   };
 /**
- * Sends the password-reset link.
- * NOTE: confirm this path with the backend team — it follows the
- * naming of the other MobileAuth endpoints.
+ * Password reset is two calls:
+ *  1. PasswordReset         { email, password }       -> backend emails an OTP
+ *  2. PaswordReset/Confirm  { email, password, otp }  -> sets the new password
+ * ("Pasword" is spelled that way on the backend.)
  */
-export const FORGOT_PASSWORD_ENDPOINT =
-  "/portal/MobileAuth/forgot-password";
-
-export const forgotPassword = async (data: {
+export const requestPasswordReset = async (data: {
   email: string;
-  tenantId?: string | null;
+  password: string;
 }) => {
   const response = await api.post(
-    FORGOT_PASSWORD_ENDPOINT,
+    "/portal/MobileAuth/PasswordReset",
+    data
+  );
+
+  return response.data;
+};
+
+export const resendPasswordResetOtp = async (data: {
+  email: string;
+  password: string;
+}) => {
+  const response = await api.post(
+    "/portal/MobileAuth/ResendOtp",
+    { ...data, otp: null }
+  );
+
+  return response.data;
+};
+
+export const confirmPasswordReset = async (data: {
+  email: string;
+  password: string;
+  otp: string;
+}) => {
+  const response = await api.post(
+    "/portal/MobileAuth/PaswordReset/Confirm",
     data
   );
 

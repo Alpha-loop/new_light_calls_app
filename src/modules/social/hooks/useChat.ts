@@ -14,6 +14,15 @@ import {
 
 import useRequireAuth from "@/modules/auth/hooks/useRequireAuth";
 
+import { Alert } from "react-native";
+
+import { toList } from "../utils/friendRequest";
+
+import {
+  normalizeChatMessage,
+  toChronological,
+} from "../utils/chatShape";
+
 export default function useChat(
   user2Id: string
 ) {
@@ -60,6 +69,16 @@ export default function useChat(
         return;
       }
 
+      // Without the other person's id the endpoint answers 400 —
+      // which is what happened when a conversation was opened from
+      // the Messages list (it passed an undefined userId).
+      if (!user2Id) {
+        console.log(
+          "CHAT: no user2Id passed to the chat screen."
+        );
+        return;
+      }
+
       try {
         setLoading(true);
 
@@ -76,23 +95,28 @@ export default function useChat(
         );
 
         setMessages(
-          response || []
+          toChronological(
+            toList(response).map(
+              normalizeChatMessage
+            )
+          )
         );
-      } catch (error: any) {
-  console.log("CHAT REQUEST ERROR:", {
-    status: error?.response?.status,
-    response: error?.response?.data,
-    url: error?.config?.url,
-    params: error?.config?.params,
-  });
-} finally {
+      } catch (
+        error: any
+      ) {
+        console.log(
+          "CHAT LOAD FAILED:",
+          error?.response?.status,
+          JSON.stringify(error?.response?.data)
+        );
+      } finally {
         setLoading(false);
       }
     };
 
   useEffect(() => {
     loadMessages();
-  }, []);
+  }, [user?.userId, token, user2Id]);
 
   const doSendMessage =
     async () => {
@@ -110,7 +134,7 @@ export default function useChat(
           RecieverId:
             user2Id,
 
-          text,
+          text: text.trim(),
         };
 
         const response =
@@ -119,18 +143,54 @@ export default function useChat(
             token
           );
 
-        setMessages(
-          prev => [
-            ...prev,
-            response,
-          ]
-        );
+        if (response?.status === false) {
+          Alert.alert(
+            "Message not sent",
+            response?.message ||
+              "Please try again."
+          );
+          return;
+        }
+
+        // Was: appended `response` as-is — when the server answers
+        // with true / { status } instead of the saved message, that
+        // produced an empty bubble. Use the saved message if one came
+        // back, otherwise show what was just sent.
+        const saved =
+          response?.data ?? response?.object ?? response;
+
+        const bubble =
+          saved && typeof saved === "object" && (saved.text || saved.message)
+            ? saved
+            : {
+                id: `local-${Date.now()}`,
+                senderId: user?.userId,
+                text: text.trim(),
+                dateSent: new Date().toISOString(),
+              };
+
+        setMessages(prev => [
+          ...prev,
+          normalizeChatMessage(
+            bubble,
+            prev.length
+          ),
+        ]);
 
         setText("");
       } catch (
-        error
+        error: any
       ) {
-        console.log(error);
+        console.log(
+          "SEND MESSAGE FAILED:",
+          error?.response?.status,
+          JSON.stringify(error?.response?.data)
+        );
+
+        Alert.alert(
+          "Message not sent",
+          "Please check your connection and try again."
+        );
       } finally {
         setSending(false);
       }

@@ -21,5 +21,5 @@ export interface UserProfile {
 
   churchGroup?: string;
 
-  makeProfileVisible?: boolean;
+  isProfileVisible?: boolean | null;
 }

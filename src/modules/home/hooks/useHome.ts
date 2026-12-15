@@ -20,6 +20,7 @@ import {
   useAuthStore,
 } from "@/store/authStore";
 import { Feed } from "../types/home.types";
+import { isDevotionalToday, localDateKey } from "@/modules/devotional/utils/devotionalToday";
 
 export default function useHome() {
   const [
@@ -190,7 +191,10 @@ export default function useHome() {
         ] = await Promise.allSettled([
             getTodayDevotional(
               tenantId,
-              { isRefresh }
+              {
+                isRefresh,
+                devotionalDate: localDateKey(),
+              }
             ),
             getFeeds(
               tenantId,
@@ -336,9 +340,34 @@ export default function useHome() {
         /**
          * Set state
          */
+        // Only today's devotional is shown on Home. A devotional
+        // from the feed must be dated today; one from the /today
+        // answer is kept if it is dated today, or if it carries no
+        // usable date at all (the request already asked for today).
+        const todayAnswer = Array.isArray(devotionalRes?.object)
+          ? devotionalRes.object
+          : devotionalRes?.object
+          ? [devotionalRes.object]
+          : [];
+
+        console.log(
+          "DEVOTIONAL DATES:",
+          JSON.stringify(
+            [
+              ...devotionalPosts.map((d: any) => ({ src: "feed", date: d?.date, devotionalDate: d?.devotionalDate })),
+              ...todayAnswer.map((d: any) => ({ src: "today", date: d?.date, devotionalDate: d?.devotionalDate })),
+            ]
+          )
+        );
+
         setDevotional(
-          devotionalPosts[0] ||
-            devotionalRes?.object?.[0]
+          devotionalPosts.find(
+            (d: any) => isDevotionalToday(d) === true
+          ) ||
+            todayAnswer.find(
+              (d: any) => isDevotionalToday(d) !== false
+            ) ||
+            undefined
         );
 
         setFeeds(

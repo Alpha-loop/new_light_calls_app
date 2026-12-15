@@ -64,3 +64,25 @@ export const updateProfile = async (
 
   return json;
 };
+
+// GET /api/portal/Profile/toggleProfileVisibility
+// Shows or hides the person on the church family discover screen.
+// Answers 200 with no body.
+export const toggleProfileVisibility = async (
+  personId: string,
+  isVisible: boolean,
+  tenantId: string,
+  token: string
+) => {
+  const response = await api.get(
+    "/portal/Profile/toggleProfileVisibility",
+    {
+      params: { personId, isVisible, tenantId },
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  return response.data;
+};

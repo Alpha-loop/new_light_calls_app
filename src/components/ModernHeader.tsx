@@ -25,6 +25,10 @@ import useProfile from "@/modules/profile/hooks/useProfile";
 
 import { useAuthStore } from "@/store/authStore";
 
+import { useChurchStore } from "@/store/churchStore";
+
+import { buildOfficeItems } from "@/modules/churchOffice/utils/churchOffice";
+
 import useRequireAuth from "@/modules/auth/hooks/useRequireAuth";
 
 import ModernMenuDrawer from "./ModernMenuDrawer";
@@ -108,6 +112,8 @@ export default function ModernHeader({
     .filter(Boolean)
     .join(" ");
 
+  const forms = useChurchStore(st => (st.fullProfile as any)?.forms);
+
   const handleNavigate = (
     route: string
   ) => {
@@ -131,6 +137,30 @@ export default function ModernHeader({
         }
 
         return;
+
+      case "SupportFeedback": {
+        // Opens the church's "LightCalls Support" form, which comes
+        // from the same church-profile forms list as the other forms.
+        const support = buildOfficeItems(forms).find(
+          item =>
+            item.id === "712b605d-9ee5-4606-9219-00d45c987b21" ||
+            /light\s*calls\s*support|support/i.test(item.title)
+        );
+
+        if (support?.url) {
+          navigation.navigate("ExternalUrl", {
+            title: support.title,
+            uri: support.url,
+          });
+        } else {
+          Alert.alert(
+            "Support & Feedback",
+            "The support form isn't available right now. Please try again later."
+          );
+        }
+
+        return;
+      }
 
       case "Profile":
       case "Settings":

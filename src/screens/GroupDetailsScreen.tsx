@@ -1,5 +1,7 @@
 import { useState } from "react";
 
+import { useNavigation } from "@react-navigation/native";
+
 import {
   ActivityIndicator,
   Linking,
@@ -22,7 +24,9 @@ import SectionHeading from "@/components/SectionHeading";
 
 import useGroupDetail from "@/modules/groups/hooks/useGroupDetail";
 
-import { JOIN_GROUP_ENDPOINT } from "@/modules/groups/services/group.service";
+import { findJoinGroupItem } from "@/modules/churchOffice/utils/churchOffice";
+
+import { useChurchStore } from "@/store/churchStore";
 
 import { clean, isMyGroup, scheduleText } from "@/modules/groups/utils";
 
@@ -149,7 +153,9 @@ const MembersSection = ({
 
 export default function GroupDetailsScreen({ route }: any) {
   const { colors } = useTheme();
+  const navigation: any = useNavigation();
   const personId = useAuthStore(s => s.user?.personId);
+  const fullProfile: any = useChurchStore(st => st.fullProfile);
 
   const { group, loading, error, reload } = useGroupDetail(route.params?.id);
 
@@ -202,7 +208,17 @@ export default function GroupDetailsScreen({ route }: any) {
     { label: "Website", url: clean(group.websiteUrl), Icon: Globe },
   ].filter(l => l.url);
 
-  const canJoin = !!JOIN_GROUP_ENDPOINT && !mine;
+  // Same "Join a Group" form the home screen opens.
+  const joinItem = findJoinGroupItem(fullProfile?.forms);
+  const canJoin = !!joinItem?.url && !mine;
+
+  const openJoinForm = () => {
+    if (!joinItem?.url) return;
+    navigation.navigate("ExternalUrl", {
+      title: joinItem.title,
+      uri: joinItem.url,
+    });
+  };
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
@@ -250,6 +266,7 @@ export default function GroupDetailsScreen({ route }: any) {
           <View>
             <TouchableOpacity
               disabled={!canJoin}
+              onPress={openJoinForm}
               activeOpacity={0.85}
               style={[
                 styles.btn,
@@ -265,7 +282,7 @@ export default function GroupDetailsScreen({ route }: any) {
                   { color: canJoin ? "#FFFFFF" : colors.textMuted },
                 ]}
               >
-                {canJoin ? "Request to Join" : "Join requests coming soon"}
+                {canJoin ? "Join this Group" : "Join form not available"}
               </Text>
             </TouchableOpacity>
           </View>

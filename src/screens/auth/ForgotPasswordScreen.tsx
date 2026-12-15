@@ -1,6 +1,6 @@
 import { HEADER_TOP_PADDING } from "@/theme/layout";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 
 import {
   KeyboardAvoidingView,
@@ -17,7 +17,8 @@ import {
   ChevronLeft,
   KeyRound,
   ArrowRight,
-  CheckCircle2,
+  Eye,
+  EyeOff,
 } from "lucide-react-native";
 
 import useForgotPassword from "@/modules/auth/hooks/useForgotPassword";
@@ -33,12 +34,16 @@ export default function ModernForgotPasswordScreen({
   const {
     email,
     setEmail,
+    password,
+    setPassword,
+    confirmPassword,
+    setConfirmPassword,
     loading,
     error,
-    sent,
-    handleResetPassword,
-  } =
-    useForgotPassword();
+    sendCode,
+  } = useForgotPassword(navigation);
+
+  const [showPassword, setShowPassword] = useState(false);
 
   const fullProfile = useChurchStore(
     state => state.fullProfile
@@ -109,101 +114,100 @@ export default function ModernForgotPasswordScreen({
           />
         </View>
 
-        <Text style={styles.title}>
-          Reset Password
+        <Text style={styles.title}>Reset Password</Text>
+
+        <Text style={styles.description}>
+          Enter your email address and the new password you want to use.
+          We'll email you a code to confirm it.
         </Text>
 
-        <Text
-          style={
-            styles.description
-          }
-        >
-          Enter your email
-          address and we'll send
-          you a link to reset
-          your password.
-        </Text>
+        <View style={styles.card}>
+          <>
+              <Text style={styles.fieldLabel}>Email Address</Text>
 
-        <View
-          style={styles.card}
-        >
-          <Text
-            style={
-              styles.fieldLabel
-            }
-          >
-            Email Address
-          </Text>
-
-          <TextInput
-            value={email}
-            onChangeText={
-              setEmail
-            }
-            placeholder="name@example.com"
-            autoComplete="email"
-            textContentType="emailAddress"
-            autoCorrect={false}
-            placeholderTextColor={colors.textMuted}
-            selectionColor={colors.primary}
-            autoCapitalize="none"
-            keyboardType="email-address"
-            style={
-              styles.input
-            }
-          />
-
-          {sent ? (
-            <View style={styles.successBox}>
-              <CheckCircle2
-                size={16}
-                color={colors.info}
+              <TextInput
+                value={email}
+                onChangeText={setEmail}
+                placeholder="name@example.com"
+                autoComplete="email"
+                textContentType="emailAddress"
+                autoCorrect={false}
+                placeholderTextColor={colors.textMuted}
+                selectionColor={colors.primary}
+                autoCapitalize="none"
+                keyboardType="email-address"
+                style={styles.input}
               />
-              <Text style={styles.successText}>
-                A reset link has been sent to {email.trim()}. Check your inbox
-                (and spam folder), then return to log in.
-              </Text>
-            </View>
-          ) : null}
 
-          {error ? (
-            <Text
-              style={
-                styles.errorText
-              }
-            >
-              {error}
-            </Text>
-          ) : null}
+              <Text style={[styles.fieldLabel, { marginTop: 14 }]}>
+                New Password
+              </Text>
+
+              <View style={styles.passwordRow}>
+                <TextInput
+                  value={password}
+                  onChangeText={setPassword}
+                  placeholder="New password"
+                  autoComplete="new-password"
+                  textContentType="newPassword"
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  placeholderTextColor={colors.textMuted}
+                  selectionColor={colors.primary}
+                  secureTextEntry={!showPassword}
+                  style={styles.passwordInput}
+                />
+                <TouchableOpacity
+                  onPress={() => setShowPassword(v => !v)}
+                  hitSlop={14}
+                >
+                  {showPassword ? (
+                    <EyeOff size={16} color={colors.textMuted} />
+                  ) : (
+                    <Eye size={16} color={colors.textMuted} />
+                  )}
+                </TouchableOpacity>
+              </View>
+
+              <Text style={[styles.fieldLabel, { marginTop: 14 }]}>
+                Confirm Password
+              </Text>
+
+              <TextInput
+                value={confirmPassword}
+                onChangeText={setConfirmPassword}
+                placeholder="Repeat new password"
+                autoComplete="new-password"
+                textContentType="newPassword"
+                autoCapitalize="none"
+                autoCorrect={false}
+                placeholderTextColor={colors.textMuted}
+                selectionColor={colors.primary}
+                secureTextEntry={!showPassword}
+                style={styles.input}
+              />
+          </>
+
+          {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
           <TouchableOpacity
             activeOpacity={0.85}
             disabled={loading}
-            onPress={handleResetPassword}
+            onPress={sendCode}
             style={[
               styles.submitButton,
               loading && styles.submitButtonLoading,
             ]}
           >
-            <Text
-              style={
-                styles.submitText
-              }
-            >
-              {loading
-                ? "Sending..."
-                : sent
-                ? "Resend Link"
-                : "Send Reset Link"}
+            <Text style={styles.submitText}>
+              {loading ? "Please wait..." : "Send Verification Code"}
             </Text>
 
             {!loading ? (
-              <ArrowRight
-                size={16}
-                color={colors.textOnPrimary}
-              />
+              <ArrowRight size={16} color={colors.textOnPrimary} />
             ) : null}
           </TouchableOpacity>
+
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -319,6 +323,23 @@ const makeStyles = (colors: ColorTokens) =>
       color: colors.danger,
       fontSize: 12,
       marginTop: 8,
+    },
+
+    passwordRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.surfaceAlt,
+      borderRadius: 12,
+      paddingHorizontal: 14,
+      height: 46,
+    },
+
+    passwordInput: {
+      flex: 1,
+      fontSize: 14,
+      color: colors.textPrimary,
     },
 
     submitButton: {

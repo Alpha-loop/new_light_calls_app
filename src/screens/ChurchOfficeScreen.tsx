@@ -39,6 +39,9 @@ export default function ChurchOfficeScreen({
     sendEmail,
   } = useChurchOffice(navigation);
 
+
+  // const rmSupport = items.filter(i => i.name !=="support");
+
   return (
     <View
       style={[

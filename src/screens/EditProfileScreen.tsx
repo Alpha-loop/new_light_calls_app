@@ -6,7 +6,6 @@ import {
   ActivityIndicator,
   ScrollView,
   StyleSheet,
-  Switch,
   Text,
   TextInput,
   TouchableOpacity,
@@ -21,14 +20,12 @@ import {
   User,
   Church,
   BookOpen,
-  Shield,
 } from "lucide-react-native";
 
 import useManageProfile from "@/modules/profile/hooks/useManageProfile";
 
 import useProfileLookups from "@/modules/profile/hooks/useProfileLookups";
 
-import useProfile from "@/modules/profile/hooks/useProfile";
 
 import { useTheme } from "@/theme/ThemeContext";
 
@@ -81,11 +78,6 @@ export default function ModernEditProfileScreen({
     genderOptions,
     maritalStatusOptions,
   } = useProfileLookups();
-
-  const {
-    profileVisible,
-    setProfileVisible,
-  } = useProfile();
 
   const [
     genderPickerOpen,
@@ -849,132 +841,6 @@ export default function ModernEditProfileScreen({
               { backgroundColor: colors.background, color: colors.textPrimary },
                 styles.dateInput,
               ]}
-            />
-          </View>
-        </View>
-
-        <View
-          style={[
-              styles.card,
-
-              { backgroundColor: colors.surface },
-            ]}
-        >
-          <View
-            style={
-              styles.cardHeader
-            }
-          >
-            <BookOpen
-              size={16}
-              color={colors.primary}
-            />
-
-            <Text
-              style={[
-              styles.cardTitle,
-
-              { color: colors.textPrimary },
-            ]}
-            >
-              Bio
-            </Text>
-          </View>
-
-          <TextInput
-            value={bio}
-            onChangeText={
-              setBio
-            }
-            multiline
-            placeholder="Tell your church community a bit about yourself"
-            placeholderTextColor={colors.textMuted}
-            style={[
-              styles.input,
-
-              { backgroundColor: colors.background, color: colors.textPrimary },
-              {
-                height: 90,
-
-                textAlignVertical:
-                  "top",
-              },
-            ]}
-          />
-        </View>
-
-        <View
-          style={[
-              styles.card,
-
-              { backgroundColor: colors.surface },
-            ]}
-        >
-          <View
-            style={
-              styles.cardHeader
-            }
-          >
-            <Shield
-              size={16}
-              color={colors.primary}
-            />
-
-            <Text
-              style={[
-              styles.cardTitle,
-
-              { color: colors.textPrimary },
-            ]}
-            >
-              Privacy
-            </Text>
-          </View>
-
-          <View
-            style={
-              styles.toggleRow
-            }
-          >
-            <View
-              style={{
-                flex: 1,
-              }}
-            >
-              <Text
-                style={[
-              styles.toggleTitle,
-
-              { color: colors.textPrimary },
-            ]}
-              >
-                Show in Directory
-              </Text>
-
-              <Text
-                style={[
-              styles.toggleSubtitle,
-
-              { color: colors.textMuted },
-            ]}
-              >
-                Allow verified
-                fellow church
-                members to find
-                your profile
-              </Text>
-            </View>
-
-            <Switch
-              value={
-                profileVisible
-              }
-              onValueChange={
-                setProfileVisible
-              }
-              trackColor={{
-                true: colors.primary,
-              }}
             />
           </View>
         </View>
