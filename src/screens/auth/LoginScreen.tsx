@@ -39,19 +39,17 @@ import {
   markPromptDismissed,
   shouldOfferBiometric,
 } from "@/utils/biometric";
+import { PRIVACY_URL, TERMS_URL } from "@/config/legal";
 import { useTheme } from "@/theme/ThemeContext";
 import type { ColorTokens } from "@/theme/colors";
 
-// TODO: replace with the church's real policy pages.
-const PRIVACY_URL = "https://foursquarevgc.org/privacy";
-const TERMS_URL = "https://foursquarevgc.org/terms";
 
 export default function ModernLoginScreen({
   navigation,
 }: any) {
   // Theme colours. Adjust this line if your useTheme() returns
   // the tokens under a different name.
-  const { colors } = useTheme();
+  const { colors, resolvedTheme } = useTheme();
 
   // Rebuilt only when the theme changes (light <-> dark).
   const styles = useMemo(
@@ -227,15 +225,14 @@ export default function ModernLoginScreen({
               styles.iconWrap
             }
           >
+            {/* Full Light Calls logo; the white version on the dark theme. */}
             <Image
               cachePolicy="memory-disk"
-              // Local bundled asset instead of fullProfile.logoUrl
-              // — this is a dedicated single-church build, so the
-              // logo is guaranteed to be there and loads instantly
-              // with no network dependency, unlike a remote fetch.
-              // Adjust this filename if yours differs from
-              // "logo.png" in the project's assets/ folder.
-              source={require("../../../assets/logo-full.png")}
+              source={
+                resolvedTheme === "dark"
+                  ? require("../../../assets/logo-horizontal-white.png")
+                  : require("../../../assets/logo-horizontal.png")
+              }
               contentFit="contain"
               style={
                 styles.logoImage
@@ -517,14 +514,12 @@ const makeStyles = (colors: ColorTokens) =>
     },
 
     iconWrap: {
-      width: 84,
-      height: 84,
-      borderRadius: 20,
+      width: 230,
+      height: 52,
       backgroundColor: "transparent",
       alignItems: "center",
       justifyContent: "center",
-      marginBottom: 14,
-      overflow: "hidden",
+      marginBottom: 16,
     },
 
     logoImage: {

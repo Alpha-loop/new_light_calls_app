@@ -4,6 +4,7 @@ import { useState, useMemo, useEffect } from "react";
 
 import {
   KeyboardAvoidingView,
+  Linking,
   Platform,
   ScrollView,
   StyleSheet,
@@ -30,6 +31,7 @@ import useRegister from "@/modules/auth/hooks/useRegister";
 
 import { useChurchStore } from "@/store/churchStore";
 
+import { PRIVACY_URL, TERMS_URL } from "@/config/legal";
 import { useTheme } from "@/theme/ThemeContext";
 import type { ColorTokens } from "@/theme/colors";
 
@@ -55,7 +57,7 @@ export default function ModernRegisterScreen({
     state => state.fullProfile
   );
 
-  const { colors } = useTheme();
+  const { colors, resolvedTheme } = useTheme();
   
     // Rebuilt only when the theme changes (light <-> dark).
   const styles = useMemo(
@@ -121,16 +123,15 @@ export default function ModernRegisterScreen({
             styles.iconWrap
           }
         >
+          {/* Same logo as the Login screen; white on the dark theme. */}
           <Image
             cachePolicy="memory-disk"
-            // Local bundled asset instead of a remote logo URL —
-            // same reasoning and same file as LoginScreen.tsx:
-            // this is a dedicated single-church build, so the
-            // logo is guaranteed to be there and loads instantly.
-            // Adjust this filename if yours differs from
-            // "logo-full.png" in the project's assets/ folder.
-            source={require("../../../assets/fsgc.png")}
-            contentFit="cover"
+            source={
+              resolvedTheme === "dark"
+                ? require("../../../assets/logo-horizontal-white.png")
+                : require("../../../assets/logo-horizontal.png")
+            }
+            contentFit="contain"
             style={
               styles.logoImage
             }
@@ -371,12 +372,9 @@ export default function ModernRegisterScreen({
               style={
                 styles.termsLink
               }
-              onPress={() => {
-                // TODO: no Terms of Service page exists yet.
-                console.log(
-                  "Terms of Service pressed"
-                );
-              }}
+              onPress={() =>
+                Linking.openURL(TERMS_URL)
+              }
             >
               Terms of Service
             </Text>{" "}
@@ -385,12 +383,9 @@ export default function ModernRegisterScreen({
               style={
                 styles.termsLink
               }
-              onPress={() => {
-                // TODO: no Privacy Policy page exists yet.
-                console.log(
-                  "Privacy Policy pressed"
-                );
-              }}
+              onPress={() =>
+                Linking.openURL(PRIVACY_URL)
+              }
             >
               Privacy Policy
             </Text>
@@ -506,25 +501,17 @@ const makeStyles = (colors: ColorTokens) => StyleSheet.create({
   },
 
   iconWrap: {
-    width: 60,
+    width: 230,
 
-    height: 60,
+    height: 52,
 
-    borderRadius: 30,
-
-    backgroundColor: colors.surface,
-
-    borderWidth: 1,
-
-    borderColor: colors.border,
+    backgroundColor: "transparent",
 
     alignItems: "center",
 
     justifyContent: "center",
 
-    marginBottom: 14,
-
-    overflow: "hidden",
+    marginBottom: 16,
   },
 
   logoImage: {

@@ -1,3 +1,4 @@
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { HEADER_TOP_PADDING } from "@/theme/layout";
 
 import {
@@ -37,6 +38,7 @@ export default function ModernCommunityScreen({
   navigation,
 }: any) {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
 
   const {
     loading,
@@ -86,6 +88,7 @@ export default function ModernCommunityScreen({
 
         backgroundColor:
           colors.background,
+        paddingBottom: insets.bottom,
       }}
     >
       {/* Same header as the other drawer screens (Messages,

@@ -13,7 +13,7 @@ import { useTheme } from "@/theme/ThemeContext";
 import { PRIVACY_URL, TERMS_URL } from "@/config/legal";
 
 export default function AboutLightCallsScreen() {
-  const { colors } = useTheme();
+  const { colors, resolvedTheme } = useTheme();
     const version = Constants.expoConfig?.version ?? "1.0.0";
 
   const links = [
@@ -30,7 +30,11 @@ export default function AboutLightCallsScreen() {
         showsVerticalScrollIndicator={false}
       >
         <Image
-          source={require("../../assets/logo-full.png")}
+          source={
+            resolvedTheme === "dark"
+              ? require("../../assets/logo-horizontal-white.png")
+              : require("../../assets/logo-horizontal.png")
+          }
           contentFit="contain"
           style={styles.logo}
         />

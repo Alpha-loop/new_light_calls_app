@@ -1,3 +1,4 @@
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 import { ChevronLeft } from "lucide-react-native";
@@ -46,8 +47,15 @@ export function withPageHeader(
 ) {
   return function Wrapped(props: any) {
     const { colors } = useTheme();
+    const insets = useSafeAreaInsets();
     return (
-      <View style={{ flex: 1, backgroundColor: colors.background }}>
+      <View
+        style={{
+          flex: 1,
+          backgroundColor: colors.background,
+          paddingBottom: insets.bottom,
+        }}
+      >
         <PageHeader title={title} />
         <View style={{ flex: 1 }}>
           <Screen {...props} />

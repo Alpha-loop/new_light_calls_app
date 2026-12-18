@@ -52,16 +52,23 @@ function extractErrorMessage(error: unknown): { message: string; code?: string }
 export default function useEventCheckin() {
   const [loading, setLoading] = useState(false);
 
-  const user = useAuthStore(state => state.user);
+  const user: any = useAuthStore(state => state.user);
   const token = useAuthStore(state => state.accessToken);
 
+  // Pass `checkinAttendanceId` to check in to a specific session of
+  // the event; leave it out to check in to the event itself.
   const submitCheckin = useCallback(
-    async (eventId: string): Promise<EventCheckinResult> => {
-      if (!eventId) {
+    async (
+      eventId: string,
+      options?: { checkinAttendanceId?: string | null }
+    ): Promise<EventCheckinResult> => {
+      const sessionId = options?.checkinAttendanceId || undefined;
+
+      if (!eventId && !sessionId) {
         return { success: false, error: "Missing event ID in QR code." };
       }
 
-      if (!user?.userId || !token) {
+      if (!user?.personId || !token) {
         return {
           success: false,
           error: "You need to be signed in to check in to an event.",
@@ -73,9 +80,27 @@ export default function useEventCheckin() {
 
       try {
         const data = await checkInToEvent(
-          { eventId, userId: user.userId },
+          sessionId
+            ? {
+                personId: String(user.personId),
+                checkinAttendanceId: sessionId,
+              }
+            : {
+                personId: String(user.personId),
+                eventId,
+              },
           token
         );
+
+        // This backend can answer 200 with status:false.
+        if (data?.status === false) {
+          return {
+            success: false,
+            error:
+              data?.message ||
+              "We couldn't check you in. Please try again.",
+          };
+        }
 
         return { success: true, data };
       } catch (error) {

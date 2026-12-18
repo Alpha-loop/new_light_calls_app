@@ -1,3 +1,4 @@
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useMemo, useState } from "react";
 
 import {
@@ -31,6 +32,7 @@ import { useTheme } from "@/theme/ThemeContext";
 /** route.params: { filter?: "mine" } */
 export default function GroupsScreen({ navigation, route }: any) {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
 
   const {
     groups,
@@ -100,7 +102,13 @@ export default function GroupsScreen({ navigation, route }: any) {
   );
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.background }}>
+    <View
+      style={{
+        flex: 1,
+        backgroundColor: colors.background,
+        paddingBottom: insets.bottom,
+      }}
+    >
       <PageHeader title="Groups & Ministries" />
 
       <View style={[styles.search, { backgroundColor: colors.surface }]}>

@@ -21,7 +21,7 @@ export default function EventImagePlaceholder({
 
   style,
 }: Props) {
-  const { colors } = useTheme();
+  const { colors, resolvedTheme } = useTheme();
 
   const badge = Math.max(44, Math.min(height * 0.5, 84));
 
@@ -77,7 +77,11 @@ export default function EventImagePlaceholder({
         ]}
       >
         <Image
-          source={require("../../../assets/logo-full.png")}
+          source={
+            resolvedTheme === "dark"
+              ? require("../../../assets/logo-horizontal-white.png")
+              : require("../../../assets/logo-horizontal.png")
+          }
           contentFit="contain"
           style={{
             width: badge * 0.72,

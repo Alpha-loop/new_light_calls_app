@@ -468,7 +468,7 @@ export default function ModernEventDetailsScreen({
                   { color: colors.textPrimary },
                 ]}
               >
-                Scan to Check In
+                Check In Options
               </Text>
 
               <Text
@@ -477,9 +477,7 @@ export default function ModernEventDetailsScreen({
                   { color: colors.textMuted },
                 ]}
               >
-                Scan the code posted
-                at the venue when
-                you arrive
+                Scan a QR code or check in manually
               </Text>
             </View>
           </TouchableOpacity>
@@ -492,6 +490,7 @@ export default function ModernEventDetailsScreen({
           setCheckInOpen(false)
         }
         onScan={onScanCode}
+        event={event}
       />
 
       <EventRegistrationSheet

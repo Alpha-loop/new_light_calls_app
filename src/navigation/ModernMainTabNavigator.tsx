@@ -26,6 +26,8 @@ import { useTheme } from "@/theme/ThemeContext";
 
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { useAuthStore } from "@/store/authStore";
+
 const Tab =
   createBottomTabNavigator();
 
@@ -91,6 +93,11 @@ export default function ModernMainTabNavigator() {
   // real device inset on top of a fixed baseline padding, so the
   // icons/labels always sit clear of it regardless of device.
   const insets = useSafeAreaInsets();
+
+  // Guests don't get the Connect tab at all.
+  const isGuest = useAuthStore(state => state.isGuest);
+  const accessToken = useAuthStore(state => state.accessToken);
+  const showConnect = !isGuest || !!accessToken;
 
   return (
     <Tab.Navigator
@@ -189,10 +196,12 @@ export default function ModernMainTabNavigator() {
         component={GrowTab}
       />
 
-      <Tab.Screen
-        name="Connect"
-        component={ConnectTab}
-      />
+      {showConnect ? (
+        <Tab.Screen
+          name="Connect"
+          component={ConnectTab}
+        />
+      ) : null}
 
       <Tab.Screen
         name="Events"

@@ -12,12 +12,16 @@ import { Image } from "expo-image";
 import moment from "moment";
 
 import {
-  Building2,
+  Alert,
+} from "react-native";
+
+import {
+  BookOpen,
   CalendarDays,
   ArrowRight,
-  Gift,
+  HeartHandshake,
+  LifeBuoy,
   Play,
-  StickyNote,
   Users,
 } from "lucide-react-native";
 
@@ -31,7 +35,10 @@ import useEvents from "@/modules/events/hooks/useUpcomingEvents";
 
 import useProfile from "@/modules/profile/hooks/useProfile";
 
-import { findJoinGroupItem } from "@/modules/churchOffice/utils/churchOffice";
+import {
+  buildOfficeItems,
+  findJoinGroupItem,
+} from "@/modules/churchOffice/utils/churchOffice";
 
 import { useChurchStore } from "@/store/churchStore";
 
@@ -91,10 +98,35 @@ export default function HomeDashboardScreen({ navigation }: any) {
   const video = videos?.[0];
   const nextEvents = (events || []).slice(0, 2);
 
+  const openSupport = () => {
+    const support = buildOfficeItems(fullProfile?.forms).find(
+      (item: any) =>
+        item.id === "712b605d-9ee5-4606-9219-00d45c987b21" ||
+        /light\s*calls\s*support|support/i.test(item.title)
+    );
+
+    if (support?.url) {
+      navigation.navigate("ExternalUrl", {
+        title: support.title,
+        uri: support.url,
+      });
+    } else {
+      Alert.alert(
+        "App Support",
+        "The support form isn't available right now. Please try again later."
+      );
+    }
+  };
+
   const quick = [
     {
-      label: "Church Office",
-      Icon: Building2,
+      label: "Bible",
+      Icon: BookOpen,
+      onPress: () => navigation.navigate("Bible"),
+    },
+    {
+      label: "Requests & Enquiries",
+      Icon: HeartHandshake,
       onPress: () => navigation.navigate("ChurchOffice"),
     },
     {
@@ -103,17 +135,9 @@ export default function HomeDashboardScreen({ navigation }: any) {
       onPress: joinGroup,
     },
     {
-      label: "Giving",
-      Icon: Gift,
-      onPress: () => navigation.navigate("Giving"),
-    },
-    {
-      label: "My Notes",
-      Icon: StickyNote,
-      onPress: () =>
-        requireAuth(() => navigation.navigate("MyNotes"), {
-          message: "Sign in to view your notes.",
-        }),
+      label: "App Support",
+      Icon: LifeBuoy,
+      onPress: openSupport,
     },
   ];
 
@@ -163,6 +187,7 @@ export default function HomeDashboardScreen({ navigation }: any) {
         </TouchableOpacity>
       ) : null}
 
+      {!isGuest ? (
       <View style={styles.quickRow}>
         {quick.map(({ label, Icon, onPress }) => (
           <TouchableOpacity
@@ -188,6 +213,7 @@ export default function HomeDashboardScreen({ navigation }: any) {
           </TouchableOpacity>
         ))}
       </View>
+      ) : null}
 
       <View>
         <SectionHeading
@@ -256,7 +282,7 @@ export default function HomeDashboardScreen({ navigation }: any) {
         )}
       </View>
 
-      {latestPosts.length ? (
+      {!isGuest && latestPosts.length ? (
         <View>
           <SectionHeading
             title="Announcements"

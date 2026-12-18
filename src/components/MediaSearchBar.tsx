@@ -39,7 +39,7 @@ export default function MediaSearchBar({
         onChangeText={
           onChangeText
         }
-        placeholder="Search sermons, hymns, or prayers..."
+        placeholder="Search"
         placeholderTextColor={colors.textMuted}
         style={[
           styles.input,

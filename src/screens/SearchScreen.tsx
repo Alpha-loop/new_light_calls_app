@@ -6,6 +6,8 @@ import { Search } from "lucide-react-native";
 
 import PageHeader from "@/components/PageHeader";
 
+import { useAuthStore } from "@/store/authStore";
+
 import { useTheme } from "@/theme/ThemeContext";
 
 const DESTINATIONS: { label: string; hint: string; route: string; keywords: string }[] = [
@@ -27,19 +29,33 @@ const DESTINATIONS: { label: string; hint: string; route: string; keywords: stri
   { label: "About Us", hint: "Service times and contact", route: "AboutChurch", keywords: "service times location" },
 ];
 
+const GUEST_ALLOWED = [
+  "DevotionalLibrary",
+  "Bible",
+  "Media",
+  "Events",
+  "Giving",
+  "AboutChurch",
+  "AboutLightCalls",
+];
+
 const TAB_ROUTES = ["Events", "Giving"];
 
 export default function SearchScreen({ navigation }: any) {
   const { colors } = useTheme();
   const [q, setQ] = useState("");
+  const isGuest = useAuthStore(st => st.isGuest);
 
   const results = useMemo(() => {
     const t = q.trim().toLowerCase();
-    if (!t) return DESTINATIONS;
-    return DESTINATIONS.filter(d =>
+    const base = isGuest
+      ? DESTINATIONS.filter(d => GUEST_ALLOWED.includes(d.route))
+      : DESTINATIONS;
+    if (!t) return base;
+    return base.filter(d =>
       `${d.label} ${d.hint} ${d.keywords}`.toLowerCase().includes(t)
     );
-  }, [q]);
+  }, [q, isGuest]);
 
   const go = (route: string) =>
     TAB_ROUTES.includes(route)

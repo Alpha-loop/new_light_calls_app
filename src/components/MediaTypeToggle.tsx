@@ -176,7 +176,7 @@ export default function MediaTypeToggle({
             },
           ]}
         >
-          Sermons
+          Audio/ Podcast
         </Text>
       </TouchableOpacity>
     </View>

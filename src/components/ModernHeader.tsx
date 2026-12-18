@@ -54,7 +54,7 @@ export default function ModernHeader({
 }: Props) {
   const insets = useSafeAreaInsets();
 
-  const { colors } = useTheme();
+  const { colors, resolvedTheme } = useTheme();
 
   const navigation = useNavigation<any>();
 
@@ -387,7 +387,11 @@ export default function ModernHeader({
         style={[styles.touch, styles.touchRight]}
       >
         <Image
-          source={require("../../assets/logo-full.png")}
+          source={
+            resolvedTheme === "dark"
+              ? require("../../assets/icon.png")
+              : require("../../assets/icon.png")
+          }
           contentFit="contain"
           style={styles.avatar}
         />

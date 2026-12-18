@@ -23,30 +23,36 @@ export const getEvents = async (
   return response.data;
 };
 
-export const checkInToEvent =
-  async (
-    payload: {
-      eventId: string;
-      userId: string;
-    },
-    token: string
-  ) => {
-    const res =
-      await api.post(
-        "/api/portal/Events/CheckIn",
-        payload,
-        {
-          headers: {
-            Authorization:
-              `Bearer ${token}`,
-          },
-        }
-      );
+// POST /api/portal/portalEvents/CheckIn
+// Body: { personId, eventId } or { personId, checkinAttendanceId }
+// — one or the other, depending on whether the member is checking
+// in to the event itself or to one of its sessions. (The base URL
+// already includes /api.) Answers { status, message, object }; a
+// 200 with status:false is a failure, so callers must check it.
+export type EventCheckinPayload = {
+  personId: string;
+  eventId?: string;
+  checkinAttendanceId?: string;
+};
 
-    console.log('This is checkin raw', res)
+export const checkInToEvent = async (
+  payload: EventCheckinPayload,
+  token: string
+) => {
+  const res = await api.post(
+    "/portal/portalEvents/CheckIn",
+    payload,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
 
-    return res.data;
-  };
+  console.log("CHECKIN RESPONSE:", JSON.stringify(res.data));
+
+  return res.data;
+};
 
 export type EventRegistrationPayload = {
   personID: string;

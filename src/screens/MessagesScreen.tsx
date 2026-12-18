@@ -1,3 +1,4 @@
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { HEADER_TOP_PADDING } from "@/theme/layout";
 
 import { useMemo, useState } from "react";
@@ -33,6 +34,7 @@ export default function ModernMessagesScreen({
   navigation,
 }: any) {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
 
   const {
     loading,
@@ -135,7 +137,10 @@ export default function ModernMessagesScreen({
     <View
       style={[
         styles.container,
-        { backgroundColor: colors.background },
+        {
+          backgroundColor: colors.background,
+          paddingBottom: insets.bottom,
+        },
       ]}
     >
       <View

@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 
 import {
+  ActivityIndicator,
+  Linking,
   Modal,
   Pressable,
   StyleSheet,
@@ -12,8 +14,11 @@ import {
 import QRCode from "react-native-qrcode-svg";
 
 import {
+  AlertCircle,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  MapPin,
   QrCode,
   ScanLine,
   X,
@@ -21,12 +26,17 @@ import {
 
 import { useAuthStore } from "@/store/authStore";
 
+import useLocationCheckin from "@/modules/events/hooks/useLocationCheckin";
+
 import { useTheme } from "@/theme/ThemeContext";
 
 interface Props {
   visible: boolean;
   onClose: () => void;
   onScan: () => void;
+  // The event being checked in to — its venue coordinates are what
+  // the location option compares the phone's position against.
+  event?: any;
 }
 
 // Check-in entry point: scan the event's code, or show your own
@@ -36,6 +46,7 @@ export default function CheckInOptionsSheet({
   visible,
   onClose,
   onScan,
+  event,
 }: Props) {
   const { colors } = useTheme();
 
@@ -52,14 +63,29 @@ export default function CheckInOptionsSheet({
     .filter(Boolean)
     .join(" ");
 
-  const [view, setView] = useState<"menu" | "qr">(
-    "menu"
-  );
+  const [view, setView] = useState<
+    "menu" | "qr" | "location"
+  >("menu");
+
+  const location = useLocationCheckin(event);
 
   // Always reopen on the options list.
   useEffect(() => {
-    if (visible) setView("menu");
+    if (visible) {
+      setView("menu");
+      location.reset();
+    }
   }, [visible]);
+
+  const openLocation = () => {
+    setView("location");
+    location.start();
+  };
+
+  const backToMenu = () => {
+    location.reset();
+    setView("menu");
+  };
 
   const option = (
     Icon: any,
@@ -131,9 +157,9 @@ export default function CheckInOptionsSheet({
           ]}
         >
           <View style={styles.header}>
-            {view === "qr" ? (
+            {view !== "menu" ? (
               <TouchableOpacity
-                onPress={() => setView("menu")}
+                onPress={backToMenu}
                 hitSlop={14}
               >
                 <ChevronLeft
@@ -151,7 +177,11 @@ export default function CheckInOptionsSheet({
                 { color: colors.textPrimary },
               ]}
             >
-              {view === "qr" ? "My QR Code" : "Check in"}
+              {view === "qr"
+                ? "My QR Code"
+                : view === "location"
+                ? "Location check-in"
+                : "Check in"}
             </Text>
 
             <TouchableOpacity
@@ -172,12 +202,126 @@ export default function CheckInOptionsSheet({
               )}
 
               {option(
+                MapPin,
+                "Check in with my location",
+                "We'll confirm you're at the venue",
+                openLocation
+              )}
+
+              {option(
                 QrCode,
                 "Show my QR code",
                 "Let the event team scan your code",
                 () => setView("qr")
               )}
             </>
+          ) : view === "location" ? (
+            <View style={styles.qrWrap}>
+              {location.status === "success" ? (
+                <>
+                  <CheckCircle2
+                    size={56}
+                    color={colors.primary}
+                  />
+
+                  <Text
+                    style={[
+                      styles.qrName,
+                      { color: colors.textPrimary },
+                    ]}
+                  >
+                    You're checked in
+                  </Text>
+
+                  <Text
+                    style={[
+                      styles.qrHint,
+                      { color: colors.textSecondary },
+                    ]}
+                  >
+                    {location.message}
+                  </Text>
+
+                  <TouchableOpacity
+                    activeOpacity={0.85}
+                    onPress={onClose}
+                    style={[
+                      styles.actionBtn,
+                      { backgroundColor: colors.primary },
+                    ]}
+                  >
+                    <Text style={styles.actionBtnText}>
+                      Done
+                    </Text>
+                  </TouchableOpacity>
+                </>
+              ) : location.status === "error" ? (
+                <>
+                  <AlertCircle
+                    size={48}
+                    color={colors.danger}
+                  />
+
+                  <Text
+                    style={[
+                      styles.qrHint,
+                      {
+                        color: colors.textPrimary,
+                        marginTop: 14,
+                      },
+                    ]}
+                  >
+                    {location.message}
+                  </Text>
+
+                  {location.needsSettings ? (
+                    <TouchableOpacity
+                      activeOpacity={0.85}
+                      onPress={() => Linking.openSettings()}
+                      style={[
+                        styles.actionBtn,
+                        { backgroundColor: colors.primary },
+                      ]}
+                    >
+                      <Text style={styles.actionBtnText}>
+                        Open Settings
+                      </Text>
+                    </TouchableOpacity>
+                  ) : (
+                    <TouchableOpacity
+                      activeOpacity={0.85}
+                      onPress={location.start}
+                      style={[
+                        styles.actionBtn,
+                        { backgroundColor: colors.primary },
+                      ]}
+                    >
+                      <Text style={styles.actionBtnText}>
+                        Try again
+                      </Text>
+                    </TouchableOpacity>
+                  )}
+                </>
+              ) : (
+                <>
+                  <ActivityIndicator
+                    size="large"
+                    color={colors.primary}
+                  />
+
+                  <Text
+                    style={[
+                      styles.qrHint,
+                      { color: colors.textSecondary },
+                    ]}
+                  >
+                    {location.status === "checking"
+                      ? "Checking you in…"
+                      : "Finding your location…"}
+                  </Text>
+                </>
+              )}
+            </View>
           ) : (
             <View style={styles.qrWrap}>
               {personId ? (
@@ -282,6 +426,19 @@ const styles = StyleSheet.create({
   optionSub: { fontSize: 12.5, marginTop: 2 },
 
   qrWrap: { alignItems: "center", paddingVertical: 6 },
+
+  actionBtn: {
+    borderRadius: 24,
+    paddingHorizontal: 32,
+    paddingVertical: 12,
+    marginTop: 20,
+  },
+
+  actionBtnText: {
+    color: "#FFFFFF",
+    fontSize: 14,
+    fontWeight: "700",
+  },
 
   qrCard: {
     backgroundColor: "#FFFFFF",

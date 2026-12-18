@@ -28,6 +28,8 @@ import useRequireAuth from "@/modules/auth/hooks/useRequireAuth";
 
 import { stripHtml } from "@/utils/stripHtml";
 
+import { useAuthStore } from "@/store/authStore";
+
 import { useTheme } from "@/theme/ThemeContext";
 
 export default function GrowScreen({ navigation }: any) {
@@ -41,6 +43,7 @@ export default function GrowScreen({ navigation }: any) {
     /sermon/i.test(f?.postCategoryName || "")
   );
   const { requireAuth } = useRequireAuth();
+  const isGuest = useAuthStore(st => st.isGuest);
 
   return (
     <ScrollView
@@ -98,6 +101,7 @@ export default function GrowScreen({ navigation }: any) {
         )}
       </View>
 
+      {!isGuest ? (
       <View>
         <SectionHeading
           title="Sunday's Sermon"
@@ -151,6 +155,7 @@ export default function GrowScreen({ navigation }: any) {
           </Text>
         )}
       </View>
+      ) : null}
 
       <View style={{ gap: 10 }}>
         <SectionHeading title="Scripture" />
@@ -181,6 +186,7 @@ export default function GrowScreen({ navigation }: any) {
             })
           }
         />
+        {!isGuest ? (
         <HubRow
           Icon={StickyNote}
           title="My Notes"
@@ -191,6 +197,7 @@ export default function GrowScreen({ navigation }: any) {
             })
           }
         />
+        ) : null}
       </View>
     </ScrollView>
   );
